@@ -865,31 +865,64 @@
   width: 14px;
   height: 14px;
 }
-/* 页脚子菜单：默认隐藏；展开后整体缩进并加竖线，与一级菜单形成明确层级 */
+/* 页脚子菜单：默认收起；二级一行一个，三级一行两个，以节省纵向空间 */
 .footer-sublinks {
   flex-basis: 100%;
   list-style: none;
   margin: 4px 0 2px;
   padding: 0 0 0 12px;
   border-left: 1px solid var(--border);
-  display: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
-li.is-open > .footer-sublinks {
+/* 有 JS 时支持临时收起（模板默认输出 is-open，即展开态）；无 JS 时直接展示全部菜单 */
+.js .footer-sublinks {
+  display: none;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition-property: opacity, transform, display;
+  transition-duration: 0.18s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+.js li.is-open > .footer-sublinks {
   display: grid;
+  opacity: 1;
+  transform: none;
+}
+/* 展开时的起始状态，让新出现的子菜单淡入下滑 */
+@starting-style {
+  .js li.is-open > .footer-sublinks {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .footer-sublinks {
+    transition: none;
+  }
 }
 .footer-sublinks a {
   font-size: 13px;
   color: var(--text-muted);
 }
-/* 多级页脚子菜单：每深一层继续缩进，竖线随之叠加 */
+/* 三级菜单：一行两个 */
 .footer-sublinks .footer-sublinks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
   padding-left: 10px;
 }
-/* 展开中的父项用强调色标示，指明下方缩进子项归属于它 */
-.footer-links--nav li.is-open > a,
-.footer-sublinks li.is-open > a {
-  color: var(--accent);
+.footer-sublinks .footer-sublinks a {
+  font-size: 12.5px;
+}
+.footer-sublinks .footer-sublinks .menu-expand--footer {
+  width: 20px;
+  height: 20px;
+}
+/* 更深层级回到单列，避免窄列内过度挤压 */
+.footer-sublinks .footer-sublinks .footer-sublinks {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* 底部行：版权声明、驱动信息与备案链接统一由同一组件渲染 */

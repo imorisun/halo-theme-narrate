@@ -395,12 +395,63 @@ body::after {
     visibility 0.18s ease,
     transform 0.18s ease;
 }
-/* 悬停展开；focus-within 保证键盘 Tab 也能进入子菜单 */
-.nav__item--has-children:hover > .nav__submenu,
-.nav__item--has-children:focus-within > .nav__submenu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
+/* 桌面端：悬停或键盘聚焦一级项时，在下拉面板内展开整棵子菜单树（参考 kunkunyu.com 的导航逻辑）
+   移动端由 is-open 类控制展开，避免焦点/触摸悬停残留导致无法收起 */
+@media (min-width: 761px) {
+  /* 面板宽度与滚动和展开状态解耦：收起淡出时宽度不变，避免文字重新折行
+     宽度按内容自适应，短菜单不至于过宽，长标签最多到 340px 后换行 */
+  .nav__list > .nav__item > .nav__submenu {
+    width: max-content;
+    min-width: 288px;
+    max-width: min(340px, calc(100vw - 32px));
+    /* 层级过多时面板内部滚动，避免超出视口 */
+    max-height: calc(100vh - var(--header-h) - 24px);
+    max-height: calc(100dvh - var(--header-h) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .nav__item--has-children:is(:hover, :focus-within) > .nav__submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  /* 展开时该分支下的所有层级一并可见，避免更深层子菜单仍处于隐藏态 */
+  .nav__item--has-children:is(:hover, :focus-within) .nav__submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  /* 子菜单在面板内静态铺开：布局与展开状态无关，
+     收起时整块一起淡出，不会先逐级塌缩再消失 */
+  .nav__submenu .nav__submenu {
+    position: static;
+    display: grid;
+    /* 两列等宽，元素撑满面板；面板整体宽度仍由 max-content 决定 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    min-width: 0;
+    margin: 4px 0 4px 8px;
+    padding: 0 0 0 8px;
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+  }
+  .nav__submenu .nav__submenu .nav__sublink {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  /* 面板内的父项始终处于展开态，箭头固定朝下，收起时不再翻转 */
+  .nav__submenu .nav__item--has-children > .nav__sublink::after {
+    transform: rotate(45deg);
+  }
+  /* 四级及更深：占满整行并恢复单列，避免窄格内过度挤压 */
+  .nav__submenu .nav__submenu .nav__submenu {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .nav__submenu .nav__sublink {
   display: flex;
@@ -414,7 +465,7 @@ body::after {
   color: var(--text);
   background: var(--surface-2);
 }
-/* 二级及以下含子项的父项：右侧箭头，表示继续向右展开下一级 */
+/* 二级及以下含子项的父项：箭头提示可展开下一级 */
 .nav__item--has-children > .nav__sublink::after {
   content: "";
   flex: none;
@@ -425,11 +476,6 @@ body::after {
   border-bottom: 1.5px solid currentcolor;
   transform: rotate(-45deg);
   transition: transform 0.2s ease;
-}
-/* 多级菜单：相对父项向右飞出，与上一层面板顶边对齐，支持任意层级 */
-.nav__submenu .nav__submenu {
-  top: -7px;
-  left: 100%;
 }
 /* 子菜单展开按钮：页头仅移动端显示，页脚始终显示，桌面页头仍用悬停展开 */
 .menu-expand {

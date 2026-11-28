@@ -28,11 +28,6 @@ export function initNavigation() {
   const close = () => {
     nav.classList.remove("nav--open");
     toggle.setAttribute("aria-expanded", "false");
-    // 收起菜单时重置已展开的子菜单，下次打开保持一致的初始状态
-    qsa<HTMLElement>(".is-open", nav).forEach((item) => item.classList.remove("is-open"));
-    qsa<HTMLElement>(".menu-expand", nav).forEach((btn) =>
-      btn.setAttribute("aria-expanded", "false"),
-    );
   };
 
   toggle.addEventListener("click", () => {

@@ -439,60 +439,109 @@
   }
 }
 @media (max-width: 760px) {
+  /* 移动端菜单：浮层卡片，沿用主题的卡片语言（圆角、描边、阴影、毛玻璃）
+     隐藏态也保持绝对定位与卡片样式，收起动画期间不会回到页头的文档流里挤压布局 */
   .nav {
     display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 8px;
+    right: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 97%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    /* 与页头一致的毛玻璃强度，保持同一视觉体系 */
+    backdrop-filter: saturate(180%) blur(14px);
+    will-change: backdrop-filter;
+    /* 菜单项过多时面板限制在视口内滚动，避免底部菜单被裁掉且无法触达 */
+    max-height: calc(100vh - var(--header-h) - 24px);
+    max-height: calc(100dvh - var(--header-h) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(-4px);
+    /* 收起时同样走过渡；支持 allow-discrete 的浏览器会让 display 延迟切换 */
+    transition-property: opacity, transform, display;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+    transition-behavior: allow-discrete;
   }
   .nav.nav--open {
     display: flex;
-    position: absolute;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    /* 菜单项过多时面板限制在视口内滚动，避免底部菜单被裁掉且无法触达 */
-    max-height: calc(100vh - var(--header-h));
-    max-height: calc(100dvh - var(--header-h));
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    opacity: 1;
+    transform: none;
   }
-  .nav.nav--open a {
+  /* 面板入场：从页头下方淡入下滑 */
+  @starting-style {
+    .nav.nav--open {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  /* 不支持毛玻璃时退回不透明背景，保证可读性 */
+  @supports not (backdrop-filter: blur(1px)) {
+    .nav {
+      background: var(--surface);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .nav .nav__submenu {
+      transition: none;
+    }
+  }
+  /* 移动端菜单内部布局：与展开状态无关地保持纵向列表结构，
+     保证收起淡出过程中不会回落到桌面横向排列 */
+  .nav a {
     padding: 12px 14px;
   }
+  /* 移动端提高可读性：一级项用主文字色并加大字号，层级靠字号与缩进区分 */
+  .nav .nav__list > .nav__item > .nav__link {
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 500;
+  }
+  .nav .nav__sublink {
+    color: var(--text-soft);
+    font-size: 14.5px;
+  }
+  /* 触屏按下反馈：与参考站点一致的行高亮 */
+  .nav a:active {
+    background: var(--surface-2);
+  }
   /* 移动端：一级项纵向排列，子菜单不再浮动，直接在父项下缩进展开 */
-  .nav.nav--open .nav__list {
+  .nav .nav__list {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
-  .nav.nav--open .nav__submenu {
+  .nav .nav__submenu {
     position: static;
     min-width: 0;
-    margin: 0 0 4px 14px;
+    margin: 0 0 4px 12px;
     padding: 0 0 0 10px;
     background: none;
     border: 0;
     border-left: 1px solid var(--border);
     border-radius: 0;
     box-shadow: none;
-    opacity: 1;
     visibility: visible;
-    transform: none;
   }
-  .nav.nav--open .nav__submenu .nav__sublink {
+  .nav .nav__submenu .nav__sublink {
     padding: 10px 12px;
   }
   /* 移动端改为点击箭头展开：链接上的箭头由独立按钮替代 */
-  .nav.nav--open .nav__item--has-children > .nav__link::after,
-  .nav.nav--open .nav__item--has-children > .nav__sublink::after {
+  .nav .nav__item--has-children > .nav__link::after,
+  .nav .nav__item--has-children > .nav__sublink::after {
     display: none;
   }
-  .nav.nav--open .menu-expand {
+  .nav .menu-expand {
     display: grid;
     position: absolute;
     top: 5px;
@@ -501,16 +550,57 @@
     height: 40px;
   }
   /* 长菜单名单行展示，避免与右侧箭头按钮重叠 */
-  .nav.nav--open .nav__item--has-children > .nav__link,
-  .nav.nav--open .nav__item--has-children > .nav__sublink {
+  .nav .nav__item--has-children > .nav__link,
+  .nav .nav__item--has-children > .nav__sublink {
     padding-right: 46px;
   }
-  /* 子菜单默认收起，点击箭头后逐级展开，避免菜单过多时面板无限拉长 */
-  .nav.nav--open .nav__submenu {
+  /* 子菜单默认展开（模板输出 is-open），箭头仅用于临时收起；展开/收起带淡入滑动过渡 */
+  .nav .nav__submenu {
     display: none;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition-property: opacity, transform, display;
+    transition-duration: 0.18s;
+    transition-timing-function: ease;
+    transition-behavior: allow-discrete;
   }
-  .nav.nav--open .nav__item.is-open > .nav__submenu {
-    display: block;
+  .nav .nav__item.is-open > .nav__submenu {
+    display: grid;
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .nav .nav__item.is-open > .nav__submenu {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+  }
+  /* 二级菜单默认单列，一行一个 */
+  .nav .nav__list > .nav__item > .nav__submenu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 三级菜单一行两个，压缩纵向长度 */
+  .nav .nav__submenu .nav__submenu {
+    margin-left: 8px;
+    padding-left: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  .nav .nav__submenu .nav__submenu .nav__sublink {
+    padding: 8px 10px;
+    padding-right: 30px;
+    font-size: 13px;
+  }
+  .nav .nav__submenu .menu-expand {
+    top: 3px;
+    right: 2px;
+    width: 34px;
+    height: 34px;
+  }
+  /* 四级及更深：占满整行并恢复单列，避免窄格内过度挤压 */
+  .nav .nav__submenu .nav__submenu .nav__submenu {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
   .nav-toggle {
     display: grid;

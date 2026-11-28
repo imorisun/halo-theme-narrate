@@ -83,7 +83,7 @@
               class="nav__item"
               th:each="item : ${menu.menuItems}"
               th:with="inert=${#strings.isEmpty(item.status.href) or item.status.href == '/'}"
-              th:classappend="${not #lists.isEmpty(item.children)} ? 'nav__item--has-children' : ''"
+              th:classappend="${not #lists.isEmpty(item.children)} ? 'nav__item--has-children is-open' : ''"
             >
               <!-- 指向首页（或无链接）的菜单仅作分组标签：不加 href、不可点击、不参与激活态 -->
               <a
@@ -98,7 +98,7 @@
                 th:if="${not #lists.isEmpty(item.children)}"
                 class="menu-expand"
                 type="button"
-                aria-expanded="false"
+                aria-expanded="true"
                 th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
               >
                 <svg
@@ -230,7 +230,7 @@
                 th:classappend="${inert} ? 'is-inert' : ''"
                 th:text="${item.status.displayName}"
               ></a>
-              <!-- 菜单较多时折叠子菜单，保持页脚紧凑 -->
+              <!-- 页脚菜单默认收起，点击箭头展开，避免菜单过多把页脚拉长 -->
               <button
                 th:if="${not #lists.isEmpty(item.children)}"
                 class="menu-expand menu-expand--footer"
@@ -340,7 +340,7 @@
           class="nav__item"
           th:each="item : ${items}"
           th:with="inert=${#strings.isEmpty(item.status.href) or item.status.href == '/'}"
-          th:classappend="${not #lists.isEmpty(item.children)} ? 'nav__item--has-children' : ''"
+          th:classappend="${not #lists.isEmpty(item.children)} ? 'nav__item--has-children is-open' : ''"
         >
           <a
             class="nav__sublink"
@@ -353,7 +353,7 @@
             th:if="${not #lists.isEmpty(item.children)}"
             class="menu-expand"
             type="button"
-            aria-expanded="false"
+            aria-expanded="true"
             th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
           >
             <svg
