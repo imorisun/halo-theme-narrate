@@ -86,6 +86,7 @@
   padding: 20px 20px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
   overflow: hidden;
   counter-increment: link-card;
   transition:
@@ -163,6 +164,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
+  border-radius: var(--radius-sm);
   background: linear-gradient(150deg, #a34e48, #c2605a 58%, #dd928b);
   color: #fff;
   font-family: var(--font-sans);
@@ -238,7 +240,7 @@
   color: var(--text-soft);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s,
     background-color 0.2s,
@@ -266,6 +268,7 @@
   padding: 34px 34px 30px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .link-apply::before {
@@ -355,6 +358,7 @@
 .about-card {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 30px 26px;
   text-align: center;
   position: sticky;
@@ -363,7 +367,7 @@
 .about-card__avatar {
   width: 92px;
   height: 92px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   object-fit: cover;
   margin: 0 auto 16px;
   border: 3px solid var(--bg);
@@ -397,6 +401,7 @@
 .stat-cell {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 20px 14px;
   text-align: center;
   transition:
@@ -564,6 +569,7 @@
   width: 138px;
   height: 92px;
   overflow: hidden;
+  border-radius: var(--radius-sm);
   background: var(--bg-soft);
 }
 .cat-row__thumb img {
@@ -726,6 +732,7 @@
   gap: 16px;
   padding: 16px 6px;
   border-bottom: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
   transition:
     background 0.25s,
     padding 0.25s;

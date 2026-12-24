@@ -1,4 +1,5 @@
-import { prefersReducedMotion, qs, qsa } from "./utils";
+import { showToast } from "./toast";
+import { prefersReducedMotion, qs, qsa, readStoredList, writeStoredList } from "./utils";
 
 /* ---------------- 瞬间横向翻页 ---------------- */
 export function initMoments() {
@@ -75,50 +76,8 @@ export function initMomentTagLinks(root: ParentNode = document) {
   });
 }
 
-/* ---------------- 轻提示 ---------------- */
-let toastTimer: number | undefined;
-
-function ensureToast(): HTMLElement {
-  const existing = qs<HTMLElement>(".narrate-toast");
-  if (existing) return existing;
-
-  const toast = document.createElement("div");
-  toast.className = "narrate-toast";
-  toast.setAttribute("role", "status");
-  toast.setAttribute("aria-live", "polite");
-  document.body.appendChild(toast);
-  return toast;
-}
-
-function showToast(message: string) {
-  const toast = ensureToast();
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2200);
-}
-
 /* ---------------- 瞬间点赞 ---------------- */
 const MOMENT_UPVOTE_STORAGE = "halo.upvoted.moment.names";
-
-function readMomentUpvoted(): string[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(MOMENT_UPVOTE_STORAGE) || "[]");
-    return Array.isArray(value)
-      ? value.filter((item): item is string => typeof item === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeMomentUpvoted(names: string[]) {
-  try {
-    localStorage.setItem(MOMENT_UPVOTE_STORAGE, JSON.stringify(names));
-  } catch {
-    // 隐私模式下写入失败时仅保留本次会话内的视觉状态
-  }
-}
 
 export function initMomentUpvote(root: ParentNode = document) {
   qsa<HTMLButtonElement>("[data-moment-upvote]", root).forEach((button) => {
@@ -129,7 +88,7 @@ export function initMomentUpvote(root: ParentNode = document) {
 
     const count = qs<HTMLElement>("[data-moment-upvote-count]", button);
     const sync = () => {
-      const upvoted = readMomentUpvoted().includes(name);
+      const upvoted = readStoredList(MOMENT_UPVOTE_STORAGE).includes(name);
       button.classList.toggle("is-upvoted", upvoted);
       button.setAttribute("aria-pressed", String(upvoted));
       button.setAttribute("title", upvoted ? "已点赞" : "点赞");
@@ -139,7 +98,7 @@ export function initMomentUpvote(root: ParentNode = document) {
     button.addEventListener("click", async () => {
       if (button.dataset.loading === "true") return;
 
-      if (readMomentUpvoted().includes(name)) {
+      if (readStoredList(MOMENT_UPVOTE_STORAGE).includes(name)) {
         showToast("已经点过赞啦");
         return;
       }
@@ -154,13 +113,13 @@ export function initMomentUpvote(root: ParentNode = document) {
         });
         // 409 表示服务端已记录过该访客的点赞
         if (response.status === 409) {
-          writeMomentUpvoted([...readMomentUpvoted(), name]);
+          writeStoredList(MOMENT_UPVOTE_STORAGE, [...readStoredList(MOMENT_UPVOTE_STORAGE), name]);
           sync();
           showToast("已经点过赞啦");
           return;
         }
         if (!response.ok) throw new Error(String(response.status));
-        writeMomentUpvoted([...readMomentUpvoted(), name]);
+        writeStoredList(MOMENT_UPVOTE_STORAGE, [...readStoredList(MOMENT_UPVOTE_STORAGE), name]);
         if (count) count.textContent = String(Number(count.textContent || "0") + 1);
         sync();
       } catch {
@@ -200,7 +159,33 @@ function loadCommentWidget(): Promise<CommentWidgetModule> {
   return commentWidgetModule;
 }
 
+const COMMENT_SKELETON_ITEM = `
+  <div class="comment-skeleton__item">
+    <span class="skeleton comment-skeleton__avatar"></span>
+    <div class="comment-skeleton__body">
+      <span class="skeleton skeleton-line" style="width: 26%"></span>
+      <span class="skeleton skeleton-line" style="width: 92%"></span>
+      <span class="skeleton skeleton-line" style="width: 68%"></span>
+    </div>
+  </div>`;
+
+let stopCommentSkeleton: (() => void) | null = null;
+
+function clearCommentSkeleton() {
+  stopCommentSkeleton?.();
+  stopCommentSkeleton = null;
+}
+
+function buildCommentSkeleton(): HTMLElement {
+  const skeleton = document.createElement("div");
+  skeleton.className = "comment-skeleton";
+  skeleton.setAttribute("aria-hidden", "true");
+  skeleton.innerHTML = COMMENT_SKELETON_ITEM.repeat(3);
+  return skeleton;
+}
+
 async function mountMomentComment(container: HTMLElement, name: string) {
+  clearCommentSkeleton();
   // 与插件 DefaultCommentWidget 的渲染结果保持一致：先给出挂载点，再交给评论组件接管
   const domId = `comment-${COMMENT_GROUP}-${COMMENT_KIND}-${name}`.replace(
     /[^\-_a-zA-Z0-9\s]/g,
@@ -208,11 +193,45 @@ async function mountMomentComment(container: HTMLElement, name: string) {
   );
   const host = document.createElement("div");
   host.id = domId;
+  host.setAttribute("aria-busy", "true");
+  const skeleton = buildCommentSkeleton();
+  host.appendChild(skeleton);
   container.replaceChildren(host);
+
+  let timer = 0;
+  const observer = new MutationObserver(checkMounted);
+  const cleanup = () => {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    host.removeAttribute("aria-busy");
+    if (stopCommentSkeleton === cleanup) stopCommentSkeleton = null;
+  };
+  function checkMounted() {
+    if (!host.isConnected) {
+      cleanup();
+      return;
+    }
+    const mounted =
+      Boolean(host.shadowRoot) || host.childElementCount > 1 || host.firstElementChild !== skeleton;
+    if (mounted) {
+      skeleton.remove();
+      cleanup();
+    }
+  }
+  stopCommentSkeleton = cleanup;
+  observer.observe(host, { childList: true });
+  timer = window.setTimeout(() => {
+    skeleton.remove();
+    cleanup();
+  }, 8000);
+
   try {
     const widget = await loadCommentWidget();
+    if (!host.isConnected) return;
     widget.init(`#${domId}`, { group: COMMENT_GROUP, kind: COMMENT_KIND, name });
+    requestAnimationFrame(checkMounted);
   } catch {
+    cleanup();
     container.textContent = "评论组件加载失败，请稍后重试。";
   }
 }
@@ -232,7 +251,10 @@ export function initMomentComments(root: ParentNode = document) {
       if (event.target === dialog) dialog.close();
     });
     // 关闭后卸载评论组件，下次打开时按新的瞬间重新挂载
-    dialog.addEventListener("close", () => body.replaceChildren());
+    dialog.addEventListener("close", () => {
+      clearCommentSkeleton();
+      body.replaceChildren();
+    });
   }
 
   qsa<HTMLButtonElement>("[data-moment-comment]", root).forEach((button) => {

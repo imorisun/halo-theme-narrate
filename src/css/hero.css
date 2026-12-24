@@ -66,7 +66,7 @@
 .hero__kicker .pulse {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--accent);
   animation: pulse 2.2s ease infinite;
 }
@@ -102,7 +102,7 @@
   bottom: 0.08em;
   height: 0.13em;
   background: var(--accent-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   opacity: 0.55;
 }
 .rot span {
@@ -167,6 +167,7 @@
   padding: 13px 26px;
   font-size: 14.5px;
   font-weight: 500;
+  border-radius: var(--radius-md);
   transition: 0.25s;
   box-shadow: var(--shadow-sm);
 }
@@ -191,6 +192,7 @@
   border: 1px solid var(--border);
   color: var(--text-soft);
   font-size: 14.5px;
+  border-radius: var(--radius-md);
   transition: 0.25s;
 }
 .btn-ghost:hover {

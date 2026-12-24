@@ -22,6 +22,7 @@
   min-height: 430px;
   display: flex;
   align-items: flex-end;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 .spotlight-main__cover {
@@ -78,6 +79,7 @@
   font-size: 11.5px;
   padding: 5px 13px;
   letter-spacing: 0.1em;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-sm);
 }
 .spotlight-main__cat {
@@ -139,15 +141,29 @@
   align-items: center;
   gap: 18px;
   padding: 19px 14px;
-  border-top: 1px solid var(--border);
+  border-radius: var(--radius-md);
   transition:
     background 0.25s,
     padding 0.25s;
   position: relative;
   flex: 1;
 }
-.rank-item:last-child {
-  border-bottom: 1px solid var(--border);
+/* 上下分隔线内缩，避免沿圆角弯曲 */
+.rank-item::before,
+.rank-item:last-child::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.rank-item::before {
+  top: 0;
+}
+.rank-item:last-child::after {
+  bottom: 0;
 }
 .rank-item__no {
   font-family: var(--font-sans);
@@ -184,7 +200,7 @@
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
@@ -240,7 +256,7 @@
   z-index: 1;
   width: 250px;
   height: 250px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: repeating-radial-gradient(
     circle at center,
     rgba(255, 255, 255, 0.17) 0 1px,
@@ -339,6 +355,7 @@
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
+  border-radius: var(--radius-pill);
   font-weight: 500;
   align-self: flex-start;
 }

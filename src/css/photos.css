@@ -19,7 +19,7 @@
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s ease,
     border-color 0.2s ease,
@@ -186,7 +186,7 @@
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .photo-figure__meta {
   display: flex;
@@ -203,7 +203,7 @@
 .photo-figure__meta .sep-dot {
   width: 3px;
   height: 3px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--text-muted);
 }
 
@@ -454,7 +454,7 @@
     background: var(--surface);
     background: color-mix(in srgb, var(--surface) 97%, transparent);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     /* 与页头一致的毛玻璃强度，保持同一视觉体系 */
     backdrop-filter: saturate(180%) blur(14px);

@@ -5,6 +5,33 @@ export const qsa = <T extends Element>(selector: string, root: ParentNode = docu
 
 export const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** 表情、图标等小尺寸图片不参与渐进占位与灯箱预览 */
+export function isTinyImage(image: HTMLImageElement): boolean {
+  const width = Number(image.getAttribute("width"));
+  const height = Number(image.getAttribute("height"));
+  return (width > 0 && width < 80) || (height > 0 && height < 80);
+}
+
+/** 读取 localStorage 中的字符串列表，数据异常时回退为空数组 */
+export function readStoredList(key: string): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeStoredList(key: string, items: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    // 隐私模式下写入失败时仅保留本次会话内的视觉状态
+  }
+}
+
 /* ---------------- 页面级生命周期（Swup 切换前后） ---------------- */
 let pageCleanups: Array<() => void> = [];
 

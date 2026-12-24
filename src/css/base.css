@@ -30,11 +30,27 @@
   --code-bg: #f6f5f3;
   --code-border: #ecebe7;
   --overlay: rgba(28, 28, 30, 0.42);
+  --selection-bg: rgba(176, 79, 73, 0.16);
+  --edge-highlight: rgba(255, 255, 255, 0.55);
+  --skeleton-base: #ecebe6;
+  --skeleton-highlight: #f8f7f4;
 
   /* Geometry & rhythm */
-  --radius: 16px;
+  /* 圆角阶梯：按组件尺寸与视觉权重分级，所有组件统一引用以下令牌
+     xs 微型元素（行内代码 / 品牌标识 / 小头像角标）
+     sm 小型控件（输入框 / 图标按钮 / 小按钮 / 缩略图 / 列表行）
+     md 标准控件与浮层（主按钮 / 下拉菜单 / 提示条 / 紧凑统计卡）
+     默认 卡片与面板
+     lg 大尺寸浮层（模态框 / 移动端菜单 / 首屏主卡片）
+     pill 胶囊（标签 / 筛选 chip / 轻提示）
+     circle 正圆（头像 / 圆形图标按钮 / 装饰圆点） */
+  --radius-xs: 6px;
   --radius-sm: 10px;
-  --radius-xs: 7px;
+  --radius-md: 12px;
+  --radius: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
   --gap: 22px;
   --maxw: 1180px;
   --content: 720px;
@@ -78,6 +94,10 @@
   --code-bg: #1e1f24;
   --code-border: #2a2c32;
   --overlay: rgba(0, 0, 0, 0.6);
+  --selection-bg: rgba(217, 138, 132, 0.26);
+  --edge-highlight: rgba(255, 255, 255, 0.045);
+  --skeleton-base: #202228;
+  --skeleton-highlight: #2b2e36;
 }
 
 /* ---------- Reset ---------- */
@@ -166,7 +186,7 @@ select {
   font-size: inherit;
 }
 ::selection {
-  background: var(--accent-soft);
+  background: var(--selection-bg);
   color: var(--accent);
 }
 
@@ -294,6 +314,7 @@ body::after {
   height: 30px;
   width: 30px;
   object-fit: cover;
+  border-radius: var(--radius-xs);
 }
 .brand__name {
   font-family: var(--font-sans);
@@ -322,6 +343,7 @@ body::after {
   font-size: 14.5px;
   color: var(--text-soft);
   position: relative;
+  border-radius: var(--radius-sm);
 }
 .nav a:hover {
   color: var(--text);
@@ -385,7 +407,7 @@ body::after {
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow);
   opacity: 0;
   visibility: hidden;
@@ -482,6 +504,7 @@ body::after {
   display: none;
   place-items: center;
   color: var(--text-muted);
+  border-radius: var(--radius-sm);
 }
 .menu-expand svg {
   width: 16px;
@@ -504,6 +527,7 @@ li.is-open > .menu-expand svg {
   display: grid;
   place-items: center;
   color: var(--text-soft);
+  border-radius: var(--radius-sm);
   transition:
     background 0.2s,
     color 0.2s;
@@ -531,3 +555,82 @@ html[data-theme="dark"] .i-moon {
 }
 
 /* 搜索界面由 plugin-search-widget 插件提供，主题不再内置弹窗样式 */
+
+/* ---------- Dark Mode Refinements ---------- */
+/* 暗色背景增加极淡的顶部暖光，避免大面积纯色死板 */
+[data-theme="dark"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    1100px 520px at 50% -200px,
+    rgba(217, 138, 132, 0.075),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+/* 卡片与容器顶部补一层细微受光，提升暗色下的层次感 */
+[data-theme="dark"]
+  :is(
+    .mcard,
+    .equip-card,
+    .gallery-card,
+    .hito-card,
+    .hito-stage,
+    .douban-filter,
+    .link-card,
+    .about-card,
+    .widget-card,
+    .post-nav__item,
+    .post-copyright,
+    .stat-cell,
+    .moment,
+    .post-content pre
+  ) {
+  background-image: linear-gradient(180deg, var(--edge-highlight), transparent 96px);
+}
+/* 浮层与弹窗使用更高一级表面色，区分层级 */
+[data-theme="dark"] .nav__submenu,
+[data-theme="dark"] .toc-mobile,
+[data-theme="dark"] .moment-comment-dialog {
+  background-color: var(--surface-2);
+  background-image: linear-gradient(180deg, var(--edge-highlight), transparent 80px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 760px) {
+  [data-theme="dark"] .nav {
+    background-color: var(--surface-2);
+    background-image: linear-gradient(180deg, var(--edge-highlight), transparent 90px);
+  }
+}
+/* 页头在暗色下略微提亮并增强边界 */
+[data-theme="dark"] .site-header {
+  background-color: #15161a;
+  background-color: color-mix(in srgb, #15161a 84%, transparent);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+/* 图片在暗色下适度压低亮度，减少大面积高光刺眼 */
+[data-theme="dark"]
+  :is(
+    .post-content img:not(.emoji):not(.is-small),
+    .mcard__thumb img,
+    .moment-img,
+    .moment-detail__photo img,
+    .gallery-card__image,
+    .equip-card__image,
+    .douban-card__image,
+    .photo-figure__image,
+    .photo-neighbors__item img
+  ) {
+  filter: brightness(0.88) saturate(0.96);
+}
+[data-theme="dark"] .spotlight-main__cover img {
+  filter: saturate(0.76) contrast(0.97) brightness(0.84);
+}
+[data-theme="dark"] .spotlight-main:hover .spotlight-main__cover img {
+  filter: saturate(0.9) contrast(0.98) brightness(0.9);
+}
+[data-theme="dark"] .cat-row__thumb img {
+  filter: saturate(0.72) brightness(0.86);
+}
+[data-theme="dark"] .cat-row:hover .cat-row__thumb img {
+  filter: saturate(0.88) brightness(0.92);
+}

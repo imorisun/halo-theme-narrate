@@ -1,4 +1,5 @@
-import { prefersReducedMotion, qs, qsa } from "./utils";
+import { showToast } from "./toast";
+import { prefersReducedMotion, qs, qsa, readStoredList, writeStoredList } from "./utils";
 
 /* ---------------- 轻言（plugin-hitokoto-hub） ---------------- */
 const HITOKOTO_API = "/apis/public.api.hitokotohub.puresky.top/v1alpha1";
@@ -21,44 +22,6 @@ interface ApiSentence {
   source?: string;
   likeCount?: number;
   jumpUrl?: string;
-}
-
-/* ---------------- 点赞状态 ---------------- */
-function readLiked(): string[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(LIKED_STORAGE) || "[]");
-    return Array.isArray(value)
-      ? value.filter((item): item is string => typeof item === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeLiked(names: string[]) {
-  try {
-    localStorage.setItem(LIKED_STORAGE, JSON.stringify(names));
-  } catch {
-    // 隐私模式下写入失败时仅保留本次会话内的视觉状态
-  }
-}
-
-/* ---------------- 轻提示 ---------------- */
-let toastTimer: number | undefined;
-
-function showToast(message: string) {
-  let toast = qs<HTMLElement>(".narrate-toast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.className = "narrate-toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    document.body.appendChild(toast);
-  }
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast?.classList.remove("is-visible"), 2200);
 }
 
 /* ---------------- 数据请求 ---------------- */
@@ -259,9 +222,49 @@ function buildEmpty(): HTMLElement {
   return empty;
 }
 
+/* ---------------- 切换骨架 ---------------- */
+function buildWallSkeleton(): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+
+  const stage = document.createElement("figure");
+  stage.className = "hito-stage hito-skeleton hito-skeleton--stage";
+  stage.setAttribute("aria-hidden", "true");
+  stage.innerHTML = `
+    <div class="hito-skeleton__stack">
+      <span class="skeleton skeleton-line" style="width: 96px; height: 13px"></span>
+      <span class="skeleton skeleton-line" style="width: 92%; height: 24px"></span>
+      <span class="skeleton skeleton-line" style="width: 78%; height: 24px"></span>
+      <span class="skeleton skeleton-line" style="width: 46%; height: 24px"></span>
+    </div>
+    <div class="hito-skeleton__foot">
+      <span class="skeleton skeleton-line" style="width: 124px"></span>
+      <span class="skeleton skeleton-line" style="width: 92px; height: 34px"></span>
+    </div>`;
+  fragment.appendChild(stage);
+
+  for (let index = 0; index < 6; index += 1) {
+    const card = document.createElement("article");
+    card.className = "hito-card hito-skeleton";
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = `
+      <div class="hito-skeleton__stack">
+        <span class="skeleton skeleton-line" style="width: 94%"></span>
+        <span class="skeleton skeleton-line" style="width: 76%"></span>
+        <span class="skeleton skeleton-line" style="width: 52%"></span>
+      </div>
+      <div class="hito-skeleton__foot">
+        <span class="skeleton skeleton-line" style="width: 72px"></span>
+        <span class="skeleton skeleton-line" style="width: 28px"></span>
+      </div>`;
+    fragment.appendChild(card);
+  }
+
+  return fragment;
+}
+
 /* ---------------- 状态同步 ---------------- */
 function syncLikes(root: ParentNode) {
-  const liked = readLiked();
+  const liked = readStoredList(LIKED_STORAGE);
   qsa<HTMLButtonElement>("[data-hito-like]", root).forEach((button) => {
     const isLiked = liked.includes(button.dataset.name ?? "");
     button.classList.toggle("is-liked", isLiked);
@@ -326,7 +329,10 @@ async function switchCategory(root: HTMLElement, wall: HTMLElement, chip: HTMLEl
   // 切换分类后进入常规浏览模式：首句恢复「换一句」操作
   root.dataset.shareView = "false";
   root.dataset.loading = "true";
+  const previousNodes = Array.from(wall.childNodes);
   wall.classList.add("is-loading");
+  wall.setAttribute("aria-busy", "true");
+  wall.replaceChildren(buildWallSkeleton());
 
   try {
     const sentences = await fetchRandom(WALL_SIZE, category || null);
@@ -334,9 +340,11 @@ async function switchCategory(root: HTMLElement, wall: HTMLElement, chip: HTMLEl
     if (!sentences.length) wall.appendChild(buildEmpty());
     syncLikes(root);
   } catch {
+    wall.replaceChildren(...previousNodes);
     showToast("加载失败，请稍后重试");
   } finally {
     wall.classList.remove("is-loading");
+    wall.removeAttribute("aria-busy");
     root.dataset.loading = "false";
   }
 }
@@ -357,7 +365,7 @@ async function likeSentence(root: HTMLElement, button: HTMLElement, name: string
     showToast("句子信息缺失，请刷新页面后重试");
     return;
   }
-  if (readLiked().includes(name)) {
+  if (readStoredList(LIKED_STORAGE).includes(name)) {
     showToast("已经点过赞啦");
     return;
   }
@@ -366,7 +374,7 @@ async function likeSentence(root: HTMLElement, button: HTMLElement, name: string
   try {
     const response = await fetch(likeHref(name));
     if (!response.ok) throw new Error(String(response.status));
-    writeLiked([...readLiked(), name]);
+    writeStoredList(LIKED_STORAGE, [...readStoredList(LIKED_STORAGE), name]);
     syncLikes(root);
     bumpLikeCount(root, name);
     showToast("谢谢你的喜欢");

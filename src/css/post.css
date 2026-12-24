@@ -94,7 +94,7 @@
 .post-hero__meta .avatar {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   object-fit: cover;
   border: 1px solid var(--border);
 }
@@ -111,7 +111,7 @@
 .post-hero__meta .sep-dot {
   width: 3px;
   height: 3px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--text-muted);
 }
 
@@ -169,6 +169,7 @@
   margin: 1.6em auto;
   background: var(--surface-2);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
   cursor: zoom-in;
 }
@@ -180,23 +181,16 @@
   vertical-align: -0.15em;
   background: none;
   border: 0;
+  border-radius: 0;
   box-shadow: none;
   cursor: default;
-}
-/* 淡入同样只在 JS 可用时生效 */
-.js .post-content img {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.js .post-content img.loaded {
-  opacity: 1;
 }
 .post-content blockquote {
   margin: 1.6em 0;
   padding: 14px 20px;
   border-left: 3px solid var(--accent);
   background: var(--accent-soft);
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   color: var(--text-soft);
 }
 .post-content blockquote p:last-child {
@@ -216,7 +210,7 @@
   padding: 0.15em 0.4em;
   background: var(--code-bg);
   border: 1px solid var(--code-border);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   color: var(--accent);
 }
 /* 行内代码中的长串（URL / 哈希）允许断行；代码块保持横向滚动不折断 */
@@ -226,6 +220,7 @@
 .post-content pre {
   margin: 1.6em 0;
   border: 1px solid var(--code-border);
+  border-radius: var(--radius-md);
   background: var(--code-bg);
   overflow: auto;
   max-width: 100%;
@@ -332,6 +327,7 @@
   margin: 1.8em auto;
   background: #000;
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 .post-content audio {
@@ -341,7 +337,7 @@
   margin: 1.6em 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
 }
 
 /* 内嵌播放器：通用限制不溢出；常见视频站点锁定 16:9，随容器等比缩放 */
@@ -350,6 +346,7 @@
   max-width: 100%;
   margin: 1.8em auto;
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   box-shadow: var(--shadow-sm);
 }
@@ -402,6 +399,7 @@
   background: var(--surface-2);
   line-height: 1;
   border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
   color: var(--text-soft);
   transition: 0.2s;
 }
@@ -420,6 +418,7 @@
   padding: 18px 20px;
   background: var(--surface-2);
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   font-size: 13px;
   color: var(--text-muted);
   display: flex;
@@ -457,6 +456,7 @@
   gap: 7px;
   padding: 18px 20px;
   border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--surface);
   transition: 0.25s;
   position: relative;
@@ -559,6 +559,7 @@
   display: none;
   margin: 0 0 30px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .toc-mobile > summary {
@@ -628,8 +629,12 @@
   background: var(--accent);
 }
 .widget-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 16px;
 }
 
@@ -642,7 +647,7 @@
 .tag-cloud a {
   font-size: 13px;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--text-soft);
   border: 1px solid var(--border);
@@ -667,6 +672,7 @@
   padding: 9px 11px;
   background: var(--surface-2);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   transition: 0.2s;
 }
 .link-item:hover {
@@ -678,6 +684,7 @@
   height: 30px;
   object-fit: cover;
   background: var(--surface);
+  border-radius: var(--radius-xs);
   flex: none;
 }
 .link-item__name {
@@ -699,7 +706,7 @@
 .links_sort_menu button {
   padding: 6px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -749,6 +756,7 @@
   place-items: center;
   background: var(--accent);
   color: var(--accent-contrast);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: 26px;
   font-weight: 700;
@@ -991,7 +999,7 @@
   bottom: 24px;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);

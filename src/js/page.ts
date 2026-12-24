@@ -1,5 +1,6 @@
 import { initReadTime, initRelativeTimes, initToc } from "./content";
 import { initHitokoto } from "./hitokoto";
+import { initProgressiveImages } from "./images";
 import { initContentImages } from "./lightbox";
 import { initArchiveCounts, initLinkCaptcha, initLinkCards, initLinkFilter } from "./links";
 import {
@@ -27,6 +28,7 @@ export function initPage(replayScripts = false) {
   initRelativeTimes();
   initReadTime();
   initContentImages();
+  initProgressiveImages();
   initToc();
   initLinkCards();
   initLinkFilter();

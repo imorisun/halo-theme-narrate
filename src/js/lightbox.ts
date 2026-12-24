@@ -1,4 +1,4 @@
-import { qs, qsa } from "./utils";
+import { isTinyImage, qs, qsa } from "./utils";
 
 /* ---------------- 正文图片：懒加载 / figure / 灯箱 ---------------- */
 interface LightboxItem {
@@ -167,14 +167,6 @@ export function initContentImages() {
           figure.appendChild(figcaption);
         }
       }
-
-      image.classList.add("lazy");
-      if (image.complete) {
-        image.classList.add("loaded");
-      } else {
-        image.addEventListener("load", () => image.classList.add("loaded"), { once: true });
-        image.addEventListener("error", () => image.classList.add("loaded"), { once: true });
-      }
     });
     // 内嵌播放器延后加载，避免文章首屏被多个 iframe 拖慢
     qsa<HTMLIFrameElement>("iframe", content).forEach((frame) => {
@@ -187,13 +179,6 @@ export function closeLightbox() {
   if (!lightbox) return;
   lightbox.classList.remove("open");
   setLightboxScrollLock(false);
-}
-
-/** 表情、图标等小尺寸图片不进入灯箱，放大后只会变成模糊色块 */
-function isTinyImage(image: HTMLImageElement) {
-  const width = Number(image.getAttribute("width"));
-  const height = Number(image.getAttribute("height"));
-  return (width > 0 && width < 80) || (height > 0 && height < 80);
 }
 
 /** 灯箱使用事件委托，只需在全局初始化一次 */

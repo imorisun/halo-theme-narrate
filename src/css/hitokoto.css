@@ -33,7 +33,7 @@
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s ease,
     border-color 0.2s ease,
@@ -62,11 +62,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
   gap: 18px;
-  transition: opacity 0.2s ease;
-}
-.hito-wall.is-loading {
-  opacity: 0.45;
-  pointer-events: none;
 }
 .hito-wall > .ff-empty {
   grid-column: 1 / -1;
@@ -166,7 +161,7 @@
   text-decoration: none;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s ease,
     border-color 0.2s ease,
@@ -207,13 +202,13 @@
   letter-spacing: 0.12em;
   color: var(--accent);
   background: var(--accent-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .hito-stage__flag::before {
   content: "";
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: currentColor;
 }
 
@@ -241,7 +236,7 @@
   padding: 20px 20px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   transition:
     transform 0.25s ease,
     border-color 0.25s ease,
@@ -368,8 +363,7 @@
   }
   .hito-card,
   .hito-chip,
-  .hito-act,
-  .hito-wall {
+  .hito-act {
     transition: none;
   }
   .hito-card:hover {

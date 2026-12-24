@@ -1,0 +1,144 @@
+/* =========================================================
+   加载态：骨架屏 / 图片渐进加载
+   ========================================================= */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- 通用骨架 ---------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+  border-radius: var(--radius-xs);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton-line {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- 图片渐进加载 ---------- */
+/* 有媒体容器的图片：容器显示微光占位，图片加载完成后淡入 */
+.js .img-progressive {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.js .img-progressive.is-loaded {
+  opacity: 1;
+}
+.js .img-frame.is-img-loading {
+  background-image: linear-gradient(
+    100deg,
+    var(--skeleton-base) 20%,
+    var(--skeleton-highlight) 40%,
+    var(--skeleton-base) 60%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+/* 没有包裹容器的独立图片：用图片自身背景兜底占位 */
+.js .img-progressive--solo {
+  opacity: 1;
+  background-image: linear-gradient(
+    100deg,
+    var(--skeleton-base) 20%,
+    var(--skeleton-highlight) 40%,
+    var(--skeleton-base) 60%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+.js .img-progressive--solo.is-loaded {
+  animation: none;
+  background-image: none;
+}
+
+/* ---------- 一言墙切换骨架 ---------- */
+.hito-wall.is-loading {
+  pointer-events: none;
+}
+.hito-skeleton {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.hito-skeleton__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hito-skeleton__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.hito-skeleton--stage .hito-skeleton__foot {
+  border-top: 1px dashed var(--border);
+}
+
+/* ---------- 动态评论加载骨架 ---------- */
+.comment-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 0 6px;
+}
+.comment-skeleton__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.comment-skeleton__item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.comment-skeleton__avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-circle);
+}
+.comment-skeleton__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .js .img-frame.is-img-loading,
+  .js .img-progressive--solo:not(.is-loaded) {
+    animation: none;
+  }
+  .js .img-progressive {
+    transition: none;
+  }
+}
