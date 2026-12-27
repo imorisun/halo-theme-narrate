@@ -4,6 +4,7 @@ import { isTinyImage, prefersReducedMotion, qsa } from "./utils";
 /** 能承载占位骨架的媒体容器：等待图片时容器显示微光，加载完成后图片淡入 */
 const FRAME_SELECTOR = [
   ".spotlight-main__cover",
+  ".post-cover",
   ".cat-row__thumb",
   ".gallery-card__media",
   ".equip-card__media",

@@ -134,14 +134,50 @@
       th:classappend="${hasToc ? '' : 'post--no-toc'}"
     >
       <div class="post__main">
-        <!-- 平板与手机使用折叠目录，避免侧栏目录被隐藏后失去章节导航 -->
-        <details class="toc-mobile" id="tocMobile" th:if="${hasToc}">
-          <summary>
-            <span th:text="#{post.toc}">目录</span>
-            <span class="toc-mobile__hint">CONTENTS</span>
-          </summary>
-          <ul class="toc__list" id="tocListMobile"></ul>
-        </details>
+        <!-- 文章封面：与正文栏同宽的编辑式横幅，支持点击放大 -->
+        <figure class="post-cover" th:if="${not #strings.isEmpty(post.spec.cover)}">
+          <img
+            th:src="${post.spec.cover}"
+            th:srcset="|${thumbnail.gen(post.spec.cover, 's')} 400w, ${thumbnail.gen(post.spec.cover, 'm')} 800w, ${thumbnail.gen(post.spec.cover, 'l')} 1200w, ${thumbnail.gen(post.spec.cover, 'xl')} 1600w|"
+            sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1180px) calc(100vw - 332px), 848px"
+            th:alt="${post.spec.title}"
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+
+        <!-- 平板与手机使用右下角悬浮目录，点击展开面板，避免在正文顶部占用空间 -->
+        <div class="toc-fab" id="tocMobile" th:if="${hasToc}">
+          <button
+            class="toc-fab__toggle"
+            type="button"
+            th:aria-label="#{post.toc}"
+            aria-label="目录"
+            aria-expanded="false"
+            aria-controls="tocPanelMobile"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+          </button>
+          <div class="toc-fab__panel" id="tocPanelMobile">
+            <div class="toc-fab__head">
+              <span class="toc-fab__title" th:text="#{post.toc}">目录</span>
+              <span class="toc-fab__hint">CONTENTS</span>
+            </div>
+            <ul class="toc__list" id="tocListMobile"></ul>
+          </div>
+        </div>
 
         <article class="post-content" th:utext="${post.content.content}">正文</article>
 
@@ -252,7 +288,10 @@
 
       <aside class="toc" id="tocWidget" th:if="${hasToc}">
         <h3 class="toc__title" th:text="#{post.toc}">目录</h3>
-        <ul class="toc__list" id="tocList"></ul>
+        <div class="toc__nav">
+          <span class="toc__indicator" aria-hidden="true"></span>
+          <ul class="toc__list" id="tocList"></ul>
+        </div>
       </aside>
     </div>
   </div>

@@ -1,3 +1,4 @@
+import { setMobileTocOpen } from "./content";
 import { getMessage } from "./i18n";
 import { prefersReducedMotion, qs, qsa, registerPageCleanup } from "./utils";
 
@@ -7,6 +8,12 @@ export function initScrollUi() {
   const toTop = qs<HTMLButtonElement>("#toTop");
 
   let ticking = false;
+  // 右下角悬浮按钮（返回顶部 / 移动端目录）统一显隐：
+  // 向下滚动阅读时收起，向上滚动时出现，靠近页面顶部时隐藏
+  const HIDE_TOP = 400;
+  const DIRECTION_DELTA = 4;
+  let lastY = window.scrollY;
+  let floatingVisible = lastY > HIDE_TOP;
 
   const update = () => {
     ticking = false;
@@ -15,7 +22,24 @@ export function initScrollUi() {
     if (progress) {
       progress.style.transform = `scaleX(${height > 0 ? Math.min(scrolled / height, 1) : 0})`;
     }
-    if (toTop) toTop.classList.toggle("show", scrolled > 400);
+
+    const tocFab = qs<HTMLElement>("#tocMobile");
+    const delta = scrolled - lastY;
+    if (scrolled <= HIDE_TOP) {
+      floatingVisible = false;
+    } else if (delta < -DIRECTION_DELTA) {
+      floatingVisible = true;
+    } else if (delta > DIRECTION_DELTA) {
+      floatingVisible = false;
+    }
+
+    // 收起按钮时同步关闭已展开的目录面板，避免面板悬空
+    if (!floatingVisible && tocFab?.classList.contains("is-open")) {
+      setMobileTocOpen(tocFab, false);
+    }
+    toTop?.classList.toggle("show", floatingVisible);
+    tocFab?.classList.toggle("show", floatingVisible);
+    lastY = scrolled;
   };
 
   const onScroll = () => {

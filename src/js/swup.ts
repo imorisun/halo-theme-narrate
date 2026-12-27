@@ -4,6 +4,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupProgressPlugin from "@swup/progress-plugin";
 import Swup from "swup";
 
+import { closeHoverCover } from "./hover-cover";
 import { getMessage } from "./i18n";
 import { closeLightbox } from "./lightbox";
 import { initPage, initPageMotion } from "./page";
@@ -88,6 +89,7 @@ export function initSwup() {
 
   swup.hooks.on("visit:start", (visit) => {
     closeLightbox();
+    closeHoverCover();
     // 分页跳转后回到列表区域，而不是页面顶部
     if (visit.trigger.el?.closest(".page-navigator")) {
       visit.scroll.target = "pager-region";

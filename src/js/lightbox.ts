@@ -289,6 +289,7 @@ export function initImageLightbox() {
         target.closest<HTMLElement>(".moment-images") ??
         target.closest<HTMLElement>(".moment-detail__media") ??
         target.closest<HTMLElement>(".photo-figure") ??
+        target.closest<HTMLElement>(".post-cover") ??
         target.closest<HTMLElement>(".post-content") ??
         target.closest<HTMLElement>(".moment-image");
       if (!scope) return;

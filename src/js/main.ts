@@ -1,4 +1,5 @@
 import "../css/style.css";
+import { initHoverCover } from "./hover-cover";
 import { initImageLightbox } from "./lightbox";
 import { initScrollUi } from "./motion";
 import { initNavigation } from "./navigation";
@@ -14,6 +15,7 @@ function boot() {
   initNavigation();
   initScrollUi();
   initImageLightbox();
+  initHoverCover();
   initPage();
   initPageMotion();
   initSwup();

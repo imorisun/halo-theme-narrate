@@ -774,7 +774,7 @@ html[data-theme="dark"] .i-moon {
 }
 /* 浮层与弹窗使用更高一级表面色，区分层级 */
 [data-theme="dark"] .nav__submenu,
-[data-theme="dark"] .toc-mobile,
+[data-theme="dark"] .toc-fab__panel,
 [data-theme="dark"] .lang-switch__menu,
 [data-theme="dark"] .moment-comment-dialog {
   background-color: var(--surface-2);

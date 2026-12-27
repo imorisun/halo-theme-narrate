@@ -225,7 +225,11 @@
           th:each="post, iterStat : ${posts.items}"
           th:if="${iterStat.index > 0 and iterStat.index < 5}"
         >
-          <a class="rank-item" th:href="@{${post.status.permalink}}">
+          <a
+            class="rank-item"
+            th:href="@{${post.status.permalink}}"
+            th:attr="data-hover-cover=${#strings.isEmpty(post.spec.cover) ? null : thumbnail.gen(post.spec.cover, 'm')}"
+          >
             <span class="rank-item__no" th:text="${#numbers.formatInteger(iterStat.index + 1, 2)}"
               >02</span
             >
@@ -458,6 +462,8 @@
                     class="cat-guide-row"
                     th:each="post : ${catPosts.items}"
                     th:href="@{${post.status.permalink}}"
+                    th:with="cover=${post.spec.cover}"
+                    th:attr="data-hover-cover=${#strings.isEmpty(cover) ? null : thumbnail.gen(cover, 'm')}"
                   >
                     <span
                       class="cat-guide-row__date"
