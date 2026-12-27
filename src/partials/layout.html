@@ -198,12 +198,12 @@
             <details
               class="lang-switch"
               th:if="${currentLang != null}"
-              th:with="currentLangLabel=${#strings.defaultString(currentLang.nativeLabel ?: currentLang.name, #strings.toUpperCase(currentLang.locale ?: ''))}"
+              th:with="currentLangLabel=${(currentLang.locale == 'zh-CN' or currentLang.locale == 'zh_CN' or #strings.startsWith(currentLang.locale, 'zh-Hans')) ? '中文(简体)' : #strings.defaultString(currentLang.nativeLabel ?: currentLang.name, #strings.toUpperCase(currentLang.locale ?: ''))}"
             >
               <summary
                 class="lang-switch__btn"
                 th:aria-label="#{nav.switchLanguage}"
-                th:title="${currentLang.name}"
+                th:title="${currentLangLabel}"
               >
                 <!-- 窄屏显示当前语言首字作为字母徽标，宽屏显示完整原生语言名 -->
                 <span
@@ -230,7 +230,10 @@
                 <li class="lang-switch__title" aria-hidden="true" th:text="#{nav.switchLanguage}">
                   切换语言
                 </li>
-                <li th:each="lang : ${multilingualFinder.languages()}">
+                <li
+                  th:each="lang : ${multilingualFinder.languages()}"
+                  th:with="langLabel=${(lang.locale == 'zh-CN' or lang.locale == 'zh_CN' or #strings.startsWith(lang.locale, 'zh-Hans')) ? '中文(简体)' : (lang.nativeLabel ?: lang.name)}"
+                >
                   <!-- data-no-swup：切换语言时整页跳转，确保 html lang、head 元数据与界面文案同步更新 -->
                   <a
                     data-no-swup
@@ -241,9 +244,7 @@
                     th:aria-current="${lang.current ? 'page' : null}"
                     th:classappend="${lang.current} ? 'is-active' : ''"
                   >
-                    <span class="lang-switch__label" th:text="${lang.nativeLabel ?: lang.name}"
-                      >简体中文</span
-                    >
+                    <span class="lang-switch__label" th:text="${langLabel}">简体中文</span>
                     <span
                       class="lang-switch__code"
                       aria-hidden="true"
