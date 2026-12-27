@@ -2,11 +2,22 @@
 <html
   lang="zh-CN"
   xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.toLanguageTag}"
+  th:dir="${multilingualFinder != null and multilingualFinder.current() != null ? multilingualFinder.current().dir : 'ltr'}"
   th:with="menu=${menuFinder.getPrimary()},
            brandEnSlogan=${#strings.isEmpty(theme.config.brand?.brand_en_slogan) ? 'SERENE' : theme.config.brand.brand_en_slogan},
-           brandGlyph=${#strings.isEmpty(theme.config.brand?.hero_glyph) ? '叙' : theme.config.brand.hero_glyph},
-           footerTagline=${#strings.isEmpty(theme.config.brand?.footer_tagline) ? 'Narrate · 以文为名' : theme.config.brand.footer_tagline}"
-  th:attr="data-moments-url=@{/moments}"
+           brandGlyph=${#strings.isEmpty(theme.config.brand?.hero_glyph) ? #messages.msg('layout.brandGlyphDefault') : theme.config.brand.hero_glyph},
+           footerTagline=${#strings.isEmpty(theme.config.brand?.footer_tagline) ? #messages.msg('layout.footerTaglineDefault') : theme.config.brand.footer_tagline},
+           multilingualEnabled=${multilingualFinder != null and multilingualFinder.enabled()},
+           momentsPath=@{/moments},
+           momentsUrl=${multilingualEnabled ? multilingualFinder.localizeUrl(momentsPath) : momentsPath},
+           hitokotoPath=@{/hitokoto},
+           hitokotoUrl=${multilingualEnabled ? multilingualFinder.localizeUrl(hitokotoPath) : hitokotoPath},
+           linksApplyPath=@{/links/apply/submit},
+           linksApplyUrl=${multilingualEnabled ? multilingualFinder.localizeUrl(linksApplyPath) : linksApplyPath},
+           linksCaptchaPath=@{/links/apply/captcha},
+           linksCaptchaUrl=${multilingualEnabled ? multilingualFinder.localizeUrl(linksCaptchaPath) : linksCaptchaPath}"
+  th:attr="data-moments-url=${momentsUrl},data-hitokoto-url=${hitokotoUrl}"
 >
   <head>
     <meta charset="utf-8" />
@@ -52,6 +63,55 @@
       })();
     </script>
     <slot name="head"></slot>
+    <!-- 主题界面文案：来自 Halo 主题 i18n，供前端脚本读取 -->
+    <script th:inline="javascript">
+      window.narrateI18n = {
+        lightboxLabel: /*[[#{lightbox.label}]]*/ "图片预览",
+        lightboxClose: /*[[#{lightbox.close}]]*/ "关闭图片预览",
+        lightboxPrevious: /*[[#{lightbox.previous}]]*/ "上一张图片",
+        lightboxNext: /*[[#{lightbox.next}]]*/ "下一张图片",
+        lightboxFallbackAlt: /*[[#{lightbox.fallbackAlt}]]*/ "图片预览",
+        swupVisit: /*[[#{a11y.visit}]]*/ "已打开：{title}",
+        swupUrl: /*[[#{a11y.url}]]*/ "已打开新页面：{url}",
+        themeToLight: /*[[#{js.themeToLight}]]*/ "切换到浅色模式",
+        themeToDark: /*[[#{js.themeToDark}]]*/ "切换到深色模式",
+        captchaRefresh: /*[[#{js.captchaRefresh}]]*/ "点击刷新验证码",
+        justNow: /*[[#{js.justNow}]]*/ "刚刚",
+        minutesAgo: /*[[#{js.minutesAgo}]]*/ "{0}分钟前",
+        hoursAgo: /*[[#{js.hoursAgo}]]*/ "{0}小时前",
+        daysAgo: /*[[#{js.daysAgo}]]*/ "{0}天前",
+        monthDay: /*[[#{js.monthDay}]]*/ "{0}月{1}日",
+        readTimeFallback: /*[[#{js.readTimeFallback}]]*/ "约 {0} 分钟",
+        greetMorning: /*[[#{js.greetMorning}]]*/ "早安，新的一天。",
+        greetNoon: /*[[#{js.greetNoon}]]*/ "午安，记得好好吃饭。",
+        greetAfternoon: /*[[#{js.greetAfternoon}]]*/ "下午好，慢慢来。",
+        greetEvening: /*[[#{js.greetEvening}]]*/ "夜色温柔，适合写字。",
+        greetLateNight: /*[[#{js.greetLateNight}]]*/ "夜深了，写点什么吧。",
+        hitoLike: /*[[#{js.hitoLike}]]*/ "点赞",
+        hitoSharedSentence: /*[[#{js.hitoSharedSentence}]]*/ "分享的句子",
+        hitoAnonymous: /*[[#{js.hitoAnonymous}]]*/ "佚名",
+        hitoRefresh: /*[[#{js.hitoRefresh}]]*/ "换一句",
+        hitoShare: /*[[#{js.hitoShare}]]*/ "分享",
+        hitoReadOriginal: /*[[#{js.hitoReadOriginal}]]*/ "阅读原文 →",
+        hitoEmptyTitle: /*[[#{js.hitoEmptyTitle}]]*/ "这个分类下还没有句子",
+        hitoEmptyHint:
+          /*[[#{js.hitoEmptyHint}]]*/ "换个分类看看，或到后台「工具 → 轻言管理」添加句子。",
+        hitoRefreshFailed: /*[[#{js.hitoRefreshFailed}]]*/ "换句失败，请稍后重试",
+        hitoLoadFailed: /*[[#{js.hitoLoadFailed}]]*/ "加载失败，请稍后重试",
+        hitoMissingName: /*[[#{js.hitoMissingName}]]*/ "句子信息缺失，请刷新页面后重试",
+        hitoAlreadyLiked: /*[[#{js.hitoAlreadyLiked}]]*/ "已经点过赞啦",
+        hitoThanks: /*[[#{js.hitoThanks}]]*/ "谢谢你的喜欢",
+        hitoLikeFailed: /*[[#{js.hitoLikeFailed}]]*/ "点赞失败，请稍后重试",
+        hitoCopied: /*[[#{js.hitoCopied}]]*/ "分享链接已复制",
+        hitoCopyFailed: /*[[#{js.hitoCopyFailed}]]*/ "复制失败，请手动复制地址栏链接",
+        momentLike: /*[[#{js.momentLike}]]*/ "点赞",
+        momentLiked: /*[[#{js.momentLiked}]]*/ "已点赞",
+        momentAlreadyLiked: /*[[#{js.momentAlreadyLiked}]]*/ "已经点过赞啦",
+        momentLikeFailed: /*[[#{js.momentLikeFailed}]]*/ "点赞失败，请稍后重试",
+        momentCommentLoadFailed:
+          /*[[#{js.momentCommentLoadFailed}]]*/ "评论组件加载失败，请稍后重试。",
+      };
+    </script>
     <script type="module" src="./js/main.ts"></script>
   </head>
 
@@ -76,7 +136,7 @@
           </span>
         </a>
 
-        <nav class="nav" id="nav" aria-label="主导航">
+        <nav class="nav" id="nav" th:aria-label="#{nav.primary}" aria-label="主导航">
           <!-- 菜单项为树结构：子菜单通过 MenuItemVo.children 获取，不能读取已弃用的 spec.children -->
           <ul class="nav__list" th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
             <li
@@ -99,7 +159,7 @@
                 class="menu-expand"
                 type="button"
                 aria-expanded="true"
-                th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
+                th:aria-label="#{nav.submenu(${item.status.displayName})}"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -118,21 +178,99 @@
           </ul>
           <!-- 固定文案：未配置 Halo 菜单时的默认导航 -->
           <th:block th:if="${menu == null or #lists.isEmpty(menu.menuItems)}">
-            <a th:href="@{/}" th:text="'首页'"></a>
-            <a th:href="@{${site.routes.archivesUri}}" th:text="'归档'"></a>
-            <a th:href="@{/categories}" th:text="'分类'"></a>
-            <a th:href="@{/tags}" th:text="'标签'"></a>
+            <a th:href="@{/}" th:text="#{nav.home}">首页</a>
+            <a th:href="@{${site.routes.archivesUri}}" th:text="#{nav.archives}">归档</a>
+            <a th:href="@{/categories}" th:text="#{nav.categories}">分类</a>
+            <a th:href="@{/tags}" th:text="#{nav.tags}">标签</a>
           </th:block>
         </nav>
 
         <div class="header-actions">
+          <!-- 多语言切换器：仅当多语言插件启用且未开启其内置切换器时显示 -->
+          <th:block
+            th:if="${multilingualEnabled and !multilingualFinder.builtInSwitcherEnabled()}"
+            th:with="currentLang=${multilingualFinder.current()}"
+          >
+            <details
+              class="lang-switch"
+              th:if="${currentLang != null}"
+              th:with="currentLangLabel=${#strings.defaultString(currentLang.nativeLabel ?: currentLang.name, #strings.toUpperCase(currentLang.locale ?: ''))}"
+            >
+              <summary
+                class="lang-switch__btn"
+                th:aria-label="#{nav.switchLanguage}"
+                th:title="${currentLang.name}"
+              >
+                <!-- 窄屏显示当前语言首字作为字母徽标，宽屏显示完整原生语言名 -->
+                <span
+                  class="lang-switch__glyph"
+                  aria-hidden="true"
+                  th:text="${#strings.substring(currentLangLabel, 0, 1)}"
+                  >简</span
+                >
+                <span class="lang-switch__current" th:text="${currentLangLabel}">简体中文</span>
+                <svg
+                  class="lang-switch__chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <ul class="lang-switch__menu">
+                <li class="lang-switch__title" aria-hidden="true" th:text="#{nav.switchLanguage}">
+                  切换语言
+                </li>
+                <li th:each="lang : ${multilingualFinder.languages()}">
+                  <!-- data-no-swup：切换语言时整页跳转，确保 html lang、head 元数据与界面文案同步更新 -->
+                  <a
+                    data-no-swup
+                    th:href="${lang.url}"
+                    th:hreflang="${lang.locale}"
+                    th:lang="${lang.locale}"
+                    th:dir="${lang.dir}"
+                    th:aria-current="${lang.current ? 'page' : null}"
+                    th:classappend="${lang.current} ? 'is-active' : ''"
+                  >
+                    <span class="lang-switch__label" th:text="${lang.nativeLabel ?: lang.name}"
+                      >简体中文</span
+                    >
+                    <span
+                      class="lang-switch__code"
+                      aria-hidden="true"
+                      th:text="${#strings.toUpperCase(lang.locale)}"
+                      >ZH-CN</span
+                    >
+                    <svg
+                      class="lang-switch__check"
+                      th:if="${lang.current}"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12 4 4 10-10" />
+                    </svg>
+                  </a>
+                </li>
+              </ul>
+            </details>
+          </th:block>
           <button
             th:if="${pluginFinder.available('PluginSearchWidget')}"
             class="icon-btn"
             id="searchBtn"
             type="button"
-            aria-label="搜索"
-            title="搜索（Ctrl / ⌘ + K）"
+            th:aria-label="#{nav.search}"
+            th:title="#{nav.searchTitle}"
           >
             <svg
               viewBox="0 0 24 24"
@@ -149,8 +287,8 @@
             class="icon-btn"
             id="themeBtn"
             type="button"
-            aria-label="切换深浅色"
-            title="切换深浅色"
+            th:aria-label="#{nav.themeToggle}"
+            th:title="#{nav.themeToggle}"
           >
             <svg
               class="i-sun"
@@ -181,7 +319,7 @@
             class="icon-btn nav-toggle"
             id="navToggle"
             type="button"
-            aria-label="菜单"
+            th:aria-label="#{nav.menu}"
             aria-expanded="false"
             aria-controls="nav"
           >
@@ -218,7 +356,7 @@
         </div>
 
         <div class="footer-col">
-          <h3 class="footer-col__title" th:text="'导航'">导航</h3>
+          <h3 class="footer-col__title" th:text="#{footer.nav}">导航</h3>
           <ul class="footer-links footer-links--nav">
             <li
               th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}"
@@ -236,7 +374,7 @@
                 class="menu-expand menu-expand--footer"
                 type="button"
                 aria-expanded="false"
-                th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
+                th:aria-label="#{nav.submenu(${item.status.displayName})}"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -254,16 +392,16 @@
             </li>
             <!-- 固定文案：默认页脚导航 -->
             <th:block th:if="${menu == null or #lists.isEmpty(menu.menuItems)}">
-              <li><a th:href="@{/}" th:text="'首页'"></a></li>
-              <li><a th:href="@{${site.routes.archivesUri}}" th:text="'归档'"></a></li>
-              <li><a th:href="@{/tags}" th:text="'标签'"></a></li>
+              <li><a th:href="@{/}" th:text="#{nav.home}">首页</a></li>
+              <li><a th:href="@{${site.routes.archivesUri}}" th:text="#{nav.archives}">归档</a></li>
+              <li><a th:href="@{/tags}" th:text="#{nav.tags}">标签</a></li>
             </th:block>
           </ul>
         </div>
 
         <th:block th:with="footerCategories=${categoryFinder.listAll()}">
           <div class="footer-col" th:if="${not #lists.isEmpty(footerCategories)}">
-            <h3 class="footer-col__title" th:text="'分类'">分类</h3>
+            <h3 class="footer-col__title" th:text="#{footer.categories}">分类</h3>
             <ul class="footer-links">
               <li th:each="cat : ${footerCategories}">
                 <a th:href="@{${cat.status.permalink}}" th:text="${cat.spec.displayName}"></a>
@@ -274,7 +412,7 @@
 
         <!-- 友链：来自「链接管理」插件，随机展示数量由主题设置控制；未安装插件时不展示该列 -->
         <div class="footer-col" th:if="${pluginFinder.available('PluginLinks')}">
-          <h3 class="footer-col__title" th:text="'友链'">友链</h3>
+          <h3 class="footer-col__title" th:text="#{footer.friends}">友链</h3>
           <ul class="footer-links footer-links--friends">
             <li th:each="link : ${linkFinder.random(theme.config.links?.footer_links_limit ?: 8)}">
               <a
@@ -298,7 +436,7 @@
               <a th:href="@{/}" th:text="${site.title}"></a>
             </span>
             <!-- 固定文案：页脚驱动信息（不提供自定义配置） -->
-            <span class="footer-beian__powered">Powered by Halo · Theme Narrate · 叙</span>
+            <span class="footer-beian__powered">Powered by Halo · Theme Narrate</span>
           </div>
           <!-- 备案信息链接由主题设置「底部」模块的备案链接数组提供，每项含显示文本与跳转链接 -->
           <div class="footer-beian__links">
@@ -315,7 +453,13 @@
       </div>
     </footer>
 
-    <button class="to-top" id="toTop" type="button" aria-label="返回顶部">
+    <button
+      class="to-top"
+      id="toTop"
+      type="button"
+      th:aria-label="#{nav.backToTop}"
+      aria-label="返回顶部"
+    >
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -354,7 +498,7 @@
             class="menu-expand"
             type="button"
             aria-expanded="true"
-            th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
+            th:aria-label="#{nav.submenu(${item.status.displayName})}"
           >
             <svg
               viewBox="0 0 24 24"
@@ -391,7 +535,7 @@
             class="menu-expand menu-expand--footer"
             type="button"
             aria-expanded="false"
-            th:attr="aria-label=${item.status.displayName + ' 子菜单'}"
+            th:aria-label="#{nav.submenu(${item.status.displayName})}"
           >
             <svg
               viewBox="0 0 24 24"

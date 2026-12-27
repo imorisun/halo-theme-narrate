@@ -8,15 +8,25 @@
 -->
 <include src="layout.html">
   <template name="head">
-    <title th:text="|瞬间 · ${site.title}|">瞬间 · Narrate</title>
+    <title th:text="|#{page.moments.title} · ${site.title}|">瞬间 · Narrate</title>
+    <th:block
+      th:with="
+        seoTitle=#{page.moments.title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=''"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="page-hero">
-    <span class="page-hero__glyph" aria-hidden="true" th:text="'瞬'">瞬</span>
+    <span class="page-hero__glyph" aria-hidden="true" th:text="#{moments.glyph}">瞬</span>
     <div class="container">
-      <div class="page-hero__kicker">MOMENT · 瞬间</div>
-      <h1 class="page-hero__title">瞬间</h1>
-      <p class="page-hero__sub">一些零碎的当下</p>
+      <div class="page-hero__kicker" th:text="#{moments.kicker}">MOMENT · 瞬间</div>
+      <h1 class="page-hero__title" th:text="#{moments.title}">瞬间</h1>
+      <p class="page-hero__sub" th:text="#{moments.subtitle}">一些零碎的当下</p>
     </div>
   </section>
 
@@ -26,11 +36,13 @@
       class="moment-filter"
       th:if="${tags != null and not #lists.isEmpty(tags)}"
       aria-label="瞬间标签"
+      th:aria-label="#{moments.tagsLabel}"
     >
       <a
         class="moment-filter__item"
         th:classappend="${param.tag == null or #lists.isEmpty(param.tag)} ? 'is-active' : ''"
         th:href="@{/moments}"
+        th:text="#{moments.all}"
         >全部</a
       >
       <a
@@ -45,9 +57,12 @@
     </nav>
 
     <div class="link-stats" th:if="${!moments.last or moments.page > 1}">
-      <span><b th:text="${moments.total}">0</b> 条瞬间</span>
+      <span
+        ><b th:text="${moments.total}">0</b>
+        <span th:text="#{moments.countUnit}">条瞬间</span></span
+      >
       <i></i>
-      <span th:text="|第 ${moments.page} / ${moments.totalPages} 页|">第 1 页</span>
+      <span th:text="#{moments.pageOf(${moments.page}, ${moments.totalPages})}">第 1 页</span>
     </div>
 
     <div id="pager-region">
@@ -109,6 +124,7 @@
                 th:if="${content.medium[0].type.name == 'PHOTO'}"
                 th:src="${content.medium[0].url}"
                 alt="瞬间"
+                th:alt="#{moments.imageAlt}"
                 width="640"
                 height="400"
                 loading="lazy"
@@ -158,6 +174,8 @@
               aria-pressed="false"
               aria-label="点赞"
               title="点赞"
+              th:aria-label="#{moments.like}"
+              th:title="#{moments.like}"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -180,6 +198,8 @@
               aria-haspopup="dialog"
               aria-label="评论"
               title="评论"
+              th:aria-label="#{moments.comment}"
+              th:title="#{moments.comment}"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -199,7 +219,7 @@
             <a
               class="mcard__more"
               th:href="@{/moments/{name}(name=${moment.metadata.name})}"
-              th:text="'查看 →'"
+              th:text="#{moments.view}"
               >查看 →</a
             >
           </footer>
@@ -208,16 +228,16 @@
 
       <!-- 空状态：筛选后无结果或站点暂无瞬间 -->
       <div class="moment-empty" th:if="${#lists.isEmpty(moments.items)}">
-        <span class="moment-empty__glyph" th:text="'瞬'">瞬</span>
+        <span class="moment-empty__glyph" th:text="#{moments.glyph}">瞬</span>
         <p
-          th:text="${param.tag != null and not #lists.isEmpty(param.tag) ? '这个标签下还没有瞬间，换个标签看看。' : '还没有发布任何瞬间。'}"
+          th:text="${param.tag != null and not #lists.isEmpty(param.tag) ? #messages.msg('moments.emptyTag') : #messages.msg('moments.emptyAll')}"
         >
           还没有发布任何瞬间。
         </p>
         <a
           th:if="${param.tag != null and not #lists.isEmpty(param.tag)}"
           th:href="@{/moments}"
-          th:text="'查看全部瞬间'"
+          th:text="#{moments.viewAll}"
           >查看全部瞬间</a
         >
       </div>
@@ -228,14 +248,20 @@
     </div>
 
     <!-- 评论弹层：点击卡片评论按钮时挂载对应瞬间的评论组件 -->
-    <dialog class="moment-comment-dialog" id="momentCommentDialog" aria-label="瞬间评论">
+    <dialog
+      class="moment-comment-dialog"
+      id="momentCommentDialog"
+      aria-label="瞬间评论"
+      th:aria-label="#{moments.commentDialog}"
+    >
       <div class="moment-comment-dialog__head">
-        <span class="moment-comment-dialog__title">评论</span>
+        <span class="moment-comment-dialog__title" th:text="#{moments.comment}">评论</span>
         <button
           class="moment-comment-dialog__close"
           type="button"
           data-moment-comment-close
           aria-label="关闭"
+          th:aria-label="#{moments.close}"
         >
           <svg
             viewBox="0 0 24 24"

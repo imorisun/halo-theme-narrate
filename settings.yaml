@@ -20,18 +20,18 @@ spec:
         - $formkit: text
           name: hero_glyph
           label: 首屏背景大字
-          help: 首页首屏背景的巨幅描边字符，页脚品牌区沿用同一字符；留空时显示「叙」。
-          value: "叙"
+          help: 首页首屏背景的巨幅描边字符，页脚品牌区沿用同一字符；留空时按当前语言显示默认字样。
+          value: ""
         - $formkit: text
           name: hero_kicker
           label: 首屏眉题
-          help: 首页首屏主张句上方的短标签；留空时显示「叙 · 个人博客」。
-          value: "叙 · 个人博客"
+          help: 首页首屏主张句上方的短标签；留空时按当前语言显示默认眉题。
+          value: ""
         - $formkit: text
           name: footer_tagline
           label: 页脚站点标语
-          help: 页脚站点名称下方的一行文字；留空时显示「Narrate · 以文为名」。
-          value: "Narrate · 以文为名"
+          help: 页脚站点名称下方的一行文字；留空时按当前语言显示默认标语。
+          value: ""
         - $formkit: switch
           name: enable_web_font
           label: 启用内置中文字体
@@ -40,17 +40,13 @@ spec:
         - $formkit: text
           name: hero_statement
           label: 首屏主张句
-          help: 首页首屏的主句，使用 {rot} 标记轮播词的位置，例如：在喧嚣里，留一处{rot}。
-          value: "在喧嚣里，留一处{rot}。"
+          help: 首页首屏的主句，使用 {rot} 标记轮播词的位置，例如：在喧嚣里，留一处{rot}；留空时按当前语言显示默认主张句。
+          value: ""
         - $formkit: textarea
           name: hero_rot_words
           label: 首屏轮播词
-          help: 替换主张句中 {rot} 的词组，每行一条，按行依次轮播。
-          value: |-
-            笔墨栖居地
-            思想避风港
-            文字小天地
-            心灵自留地
+          help: 替换主张句中 {rot} 的词组，每行一条，按行依次轮播；留空时按当前语言显示默认轮播词。
+          value: ""
 
     - group: home
       label: 首页模块
@@ -76,13 +72,8 @@ spec:
         - $formkit: textarea
           name: greetings
           label: 问候语
-          help: 每行一条，按顺序对应 05:00–11:00、11:00–13:00、13:00–18:00、18:00–23:00、23:00–次日 05:00 五个时段；不足五条时以最后一条补齐。
-          value: |-
-            早安，新的一天。
-            午安，记得好好吃饭。
-            下午好，慢慢来。
-            夜色温柔，适合写字。
-            夜深了，写点什么吧。
+          help: 每行一条，按顺序对应 05:00–11:00、11:00–13:00、13:00–18:00、18:00–23:00、23:00–次日 05:00 五个时段；不足五条时以最后一条补齐；留空时按当前语言显示默认问候语。
+          value: ""
 
     - group: post
       label: 文章与阅读
@@ -107,6 +98,20 @@ spec:
           label: 版权协议链接
           help: 点击协议名称时跳转的地址。
           value: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+
+    - group: seo
+      label: SEO 与分享
+      formSchema:
+        - $formkit: switch
+          name: enable_metadata
+          label: 输出 canonical 与社交分享标签
+          help: 在页面头部输出 canonical、Open Graph 与 Twitter Card 标签；若同时启用多语言插件或 SEO 插件并已提供同类标签，建议关闭以避免重复。
+          value: true
+        - $formkit: switch
+          name: enable_structured_data
+          label: 输出文章结构化数据
+          help: 在文章页输出 BlogPosting JSON-LD 结构化数据；若已有插件提供结构化数据，建议关闭。
+          value: true
 
     - group: links
       label: 页脚与备案

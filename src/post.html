@@ -1,6 +1,46 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${post.spec.title} · ${site.title}|">文章 · Narrate</title>
+    <th:block
+      th:with="
+        seoTitle=${post.spec.title},
+        seoDescription=${post.status.excerpt ?: site.seo?.description ?: ''},
+        seoImage=${post.spec.cover ?: site.logo ?: ''},
+        seoType='article',
+        seoUrl=${site.url + post.status.permalink}"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
+    <!-- 文章结构化数据：数据来自 Halo 后端；可在主题设置 SEO 与分享中关闭 -->
+    <script
+      type="application/ld+json"
+      th:if="${theme.config.seo?.enable_structured_data != false}"
+      th:inline="javascript"
+    >
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": [[${post.spec.title}]],
+        "url": [[${site.url + post.status.permalink}]],
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": [[${site.url + post.status.permalink}]]
+        },
+        "image": [[${post.spec.cover ?: site.logo ?: null}]],
+        "datePublished": [[${post.spec.publishTime != null ? #temporals.formatISO(post.spec.publishTime) : null}]],
+        "dateModified": [[${post.status.lastModifyTime != null ? #temporals.formatISO(post.status.lastModifyTime) : (post.spec.publishTime != null ? #temporals.formatISO(post.spec.publishTime) : null)}]],
+        "author": {
+          "@type": "Person",
+          "name": [[${post.owner?.displayName ?: site.title}]]
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": [[${site.title}]]
+        },
+        "description": [[${post.status.excerpt ?: ''}]],
+        "inLanguage": [[${#locale.toLanguageTag}]]
+      }
+    </script>
   </template>
 
   <section class="post-hero">
@@ -31,7 +71,7 @@
         </th:block>
         <!-- 固定文案：未设置分类时的眉题 -->
         <th:block th:if="${#lists.isEmpty(post.categories)}">
-          <span class="cat" th:text="'文章'">文章</span>
+          <span class="cat" th:text="#{post.kicker}">文章</span>
           <span class="rule"></span>
           <span class="en" th:text="'POST'">POST</span>
         </th:block>
@@ -70,10 +110,17 @@
           th:text="${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}"
         ></time>
         <span class="sep-dot"></span>
-        <span class="mono" data-read-time-template="约 {n} 分钟" data-read-time>约 1 分钟</span>
+        <span
+          class="mono"
+          data-read-time-template="约 {n} 分钟"
+          th:attr="data-read-time-template=#{post.readTimeTemplate('{n}')}"
+          data-read-time
+          th:text="#{post.readTime(1)}"
+          >约 1 分钟</span
+        >
         <th:block th:if="${theme.config.post?.show_views != false}">
           <span class="sep-dot"></span>
-          <span class="mono" th:text="|${post.stats?.visit ?: 0} 阅读|">0 阅读</span>
+          <span class="mono" th:text="#{post.readCount(${post.stats?.visit ?: 0})}">0 阅读</span>
         </th:block>
       </div>
     </div>
@@ -90,7 +137,7 @@
         <!-- 平板与手机使用折叠目录，避免侧栏目录被隐藏后失去章节导航 -->
         <details class="toc-mobile" id="tocMobile" th:if="${hasToc}">
           <summary>
-            <span>目录</span>
+            <span th:text="#{post.toc}">目录</span>
             <span class="toc-mobile__hint">CONTENTS</span>
           </summary>
           <ul class="toc__list" id="tocListMobile"></ul>
@@ -99,7 +146,7 @@
         <article class="post-content" th:utext="${post.content.content}">正文</article>
 
         <div class="post-tags" th:if="${not #lists.isEmpty(post.tags)}">
-          <span class="post-tags__label" th:text="'标签'">标签</span>
+          <span class="post-tags__label" th:text="#{post.tags}">标签</span>
           <a
             th:each="tag : ${post.tags}"
             th:href="@{${tag.status.permalink}}"
@@ -110,27 +157,29 @@
         <!-- 固定文案：版权说明句式固定，作者 / 时间 / 协议均可由内容与主题设置驱动 -->
         <div class="post-copyright">
           <span class="post-copyright__mark">©</span>
-          <p>
-            本文作者
+          <p th:with="postDateFormat=${#messages.msg('post.dateFormat')}">
+            <span th:text="#{post.copyrightAuthor}">本文作者</span>
             <a
               th:href="@{${post.owner.permalink}}"
               th:text="${post.owner?.displayName ?: site.title}"
               >作者</a
-            >， 于
+            ><span th:text="#{post.copyrightDatePrefix}">， 于</span>
             <time
               th:datetime="${post.spec.publishTime}"
-              th:text="${#temporals.format(post.spec.publishTime, 'yyyy 年 MM 月 dd 日')}"
+              th:text="${#temporals.format(post.spec.publishTime, postDateFormat)}"
               >日期</time
             >
-            发布在 <a th:href="@{/}" th:text="${site.title}">站点</a>。<br />
-            版权协议：
+            <span th:text="#{post.copyrightPublishedAt}">发布在</span>
+            <a th:href="@{/}" th:text="${site.title}">站点</a
+            ><span th:text="#{post.copyrightEnd}">。</span><br />
+            <span th:text="#{post.copyrightLicenseLabel}">版权协议：</span>
             <a
               th:href="${theme.config.post?.license_url ?: 'https://creativecommons.org/licenses/by-nc-sa/4.0/'}"
               target="_blank"
               rel="noopener noreferrer"
               th:text="${theme.config.post?.license_name ?: 'CC BY-NC-SA 4.0'}"
             ></a
-            >，转载请注明出处。
+            ><span th:text="#{post.copyrightReprint}">，转载请注明出处。</span>
           </p>
         </div>
 
@@ -151,7 +200,7 @@
               >
                 <path d="m14 6-6 6 6 6" />
               </svg>
-              上一篇
+              <span th:text="#{post.prev}">上一篇</span>
             </span>
             <span class="nt" th:text="${cursor.previous.spec.title}"></span>
           </a>
@@ -161,7 +210,7 @@
             th:href="@{${cursor.next.status.permalink}}"
           >
             <span class="label">
-              下一篇
+              <span th:text="#{post.next}">下一篇</span>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -181,22 +230,28 @@
           <div class="comments__head">
             <div class="comments__head-text">
               <span class="comments__no">Ⅲ</span>
-              <h2 class="comments__title" th:text="'评论'">评论</h2>
+              <h2 class="comments__title" th:text="#{post.commentsTitle}">评论</h2>
               <span class="comments__en" th:text="'Comments'">Comments</span>
               <span
                 class="comments__no"
-                th:text="|${post.stats?.comment ?: post.status.commentsCount} 条|"
+                th:text="#{post.commentCount(${post.stats?.comment ?: post.status.commentsCount})}"
               ></span>
             </div>
             <span class="line"></span>
           </div>
           <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
         </section>
-        <div class="comments-disabled" th:if="${!haloCommentEnabled}">评论已关闭</div>
+        <div
+          class="comments-disabled"
+          th:if="${!haloCommentEnabled}"
+          th:text="#{post.commentsClosed}"
+        >
+          评论已关闭
+        </div>
       </div>
 
       <aside class="toc" id="tocWidget" th:if="${hasToc}">
-        <h3 class="toc__title" th:text="'目录'">目录</h3>
+        <h3 class="toc__title" th:text="#{post.toc}">目录</h3>
         <ul class="toc__list" id="tocList"></ul>
       </aside>
     </div>

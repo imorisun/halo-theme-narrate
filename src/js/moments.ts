@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { showToast } from "./toast";
 import { prefersReducedMotion, qs, qsa, readStoredList, writeStoredList } from "./utils";
 
@@ -91,7 +92,7 @@ export function initMomentUpvote(root: ParentNode = document) {
       const upvoted = readStoredList(MOMENT_UPVOTE_STORAGE).includes(name);
       button.classList.toggle("is-upvoted", upvoted);
       button.setAttribute("aria-pressed", String(upvoted));
-      button.setAttribute("title", upvoted ? "已点赞" : "点赞");
+      button.setAttribute("title", getMessage(upvoted ? "momentLiked" : "momentLike"));
     };
     sync();
 
@@ -99,7 +100,7 @@ export function initMomentUpvote(root: ParentNode = document) {
       if (button.dataset.loading === "true") return;
 
       if (readStoredList(MOMENT_UPVOTE_STORAGE).includes(name)) {
-        showToast("已经点过赞啦");
+        showToast(getMessage("momentAlreadyLiked"));
         return;
       }
 
@@ -115,7 +116,7 @@ export function initMomentUpvote(root: ParentNode = document) {
         if (response.status === 409) {
           writeStoredList(MOMENT_UPVOTE_STORAGE, [...readStoredList(MOMENT_UPVOTE_STORAGE), name]);
           sync();
-          showToast("已经点过赞啦");
+          showToast(getMessage("momentAlreadyLiked"));
           return;
         }
         if (!response.ok) throw new Error(String(response.status));
@@ -123,7 +124,7 @@ export function initMomentUpvote(root: ParentNode = document) {
         if (count) count.textContent = String(Number(count.textContent || "0") + 1);
         sync();
       } catch {
-        showToast("点赞失败，请稍后重试");
+        showToast(getMessage("momentLikeFailed"));
       } finally {
         button.dataset.loading = "false";
       }
@@ -232,7 +233,7 @@ async function mountMomentComment(container: HTMLElement, name: string) {
     requestAnimationFrame(checkMounted);
   } catch {
     cleanup();
-    container.textContent = "评论组件加载失败，请稍后重试。";
+    container.textContent = getMessage("momentCommentLoadFailed");
   }
 }
 

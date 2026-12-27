@@ -1,0 +1,55 @@
+<!--
+  通用 SEO 元数据（构建期由 include 内联到各页面 head）
+
+  调用方通过 th:with 传入：
+    seoTitle       — 分享标题（必填，回退站点标题）
+    seoDescription — 描述，优先使用 Halo 后端摘要 / 站点 SEO 描述
+    seoImage       — 封面或站点 Logo
+    seoType        — Open Graph 类型，默认 website
+    seoUrl         — 规范链接（绝对地址）；列表分页、未知路由或启用多语言插件时传空
+
+  说明：
+    · description / keywords 由 Halo 自动注入，主题不重复输出；
+    · 多语言插件启用时由插件输出 canonical、hreflang、og:url、og:locale，主题自动让出；
+    · canonical 与社交标签可通过主题设置 seo.enable_metadata 关闭。
+-->
+<th:block
+  th:with="
+    seoTitle=${seoTitle ?: site.title},
+    seoDescription=${seoDescription ?: ''},
+    seoImage=${seoImage ?: ''},
+    seoType=${seoType ?: 'website'},
+    seoUrl=${seoUrl ?: ''},
+    seoHasImage=${not #strings.isEmpty(seoImage)},
+    seoMultilingual=${multilingualFinder != null and multilingualFinder.enabled()}"
+>
+  <th:block th:if="${theme.config.seo?.enable_metadata != false}">
+    <link
+      rel="canonical"
+      th:if="${not #strings.isEmpty(seoUrl) and !seoMultilingual}"
+      th:href="${seoUrl}"
+    />
+    <meta property="og:site_name" th:content="${site.title}" />
+    <meta property="og:type" th:content="${seoType}" />
+    <meta property="og:title" th:content="${seoTitle}" />
+    <meta
+      property="og:description"
+      th:if="${not #strings.isEmpty(seoDescription)}"
+      th:content="${seoDescription}"
+    />
+    <meta property="og:image" th:if="${seoHasImage}" th:content="${seoImage}" />
+    <meta
+      property="og:url"
+      th:if="${not #strings.isEmpty(seoUrl) and !seoMultilingual}"
+      th:content="${seoUrl}"
+    />
+    <meta name="twitter:card" th:content="${seoHasImage ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:title" th:content="${seoTitle}" />
+    <meta
+      name="twitter:description"
+      th:if="${not #strings.isEmpty(seoDescription)}"
+      th:content="${seoDescription}"
+    />
+    <meta name="twitter:image" th:if="${seoHasImage}" th:content="${seoImage}" />
+  </th:block>
+</th:block>

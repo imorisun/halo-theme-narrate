@@ -17,10 +17,20 @@
     <title th:text="|${#strings.isEmpty(title) ? photo.spec.displayName : title} · ${site.title}|">
       照片 · Narrate
     </title>
+    <th:block
+      th:with="
+        seoTitle=${#strings.isEmpty(title) ? photo.spec.displayName : title},
+        seoDescription=${photo.spec.description ?: site.seo?.description ?: ''},
+        seoImage=${photo.spec.url ?: site.logo ?: ''},
+        seoType='article',
+        seoUrl=${site.url + photoUrl.detail(photo)}"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <div class="page-wrap photo-page container">
-    <nav class="photo-back" aria-label="返回图库">
+    <nav class="photo-back" aria-label="返回图库" th:aria-label="#{photo.backToGallery}">
       <a th:href="@{${backUrl}}">
         <svg
           viewBox="0 0 24 24"
@@ -33,9 +43,11 @@
         >
           <path d="M19 12H5M11 18l-6-6 6-6" />
         </svg>
-        <span>返回图库</span>
+        <span th:text="#{photo.backToGallery}">返回图库</span>
       </a>
-      <span class="photo-back__pos" th:text="|第 ${position} / ${total} 张|">第 1 / 1 张</span>
+      <span class="photo-back__pos" th:text="#{photo.position(${position}, ${total})}"
+        >第 1 / 1 张</span
+      >
     </nav>
 
     <figure class="photo-figure">
@@ -53,7 +65,7 @@
       <figcaption class="photo-figure__caption">
         <div class="photo-figure__kicker">
           <span class="rule" aria-hidden="true"></span>
-          <span>PHOTO · 图库</span>
+          <span th:text="#{photo.kicker}">PHOTO · 图库</span>
         </div>
         <h1 class="photo-figure__title" th:text="${photo.spec.displayName}">照片标题</h1>
         <p
@@ -65,6 +77,7 @@
           class="photo-figure__tags"
           th:if="${photo.spec.tags != null and not #lists.isEmpty(photo.spec.tags)}"
           aria-label="照片标签"
+          th:aria-label="#{photo.tagsLabel}"
         >
           <li class="photo-figure__tag" th:each="tag : ${photo.spec.tags}" th:text="|#${tag}|">
             #标签
@@ -82,14 +95,14 @@
             th:if="${photo.metadata.creationTimestamp != null}"
             aria-hidden="true"
           ></span>
-          <span th:text="|第 ${position} / ${total} 张|">第 1 / 1 张</span>
+          <span th:text="#{photo.position(${position}, ${total})}">第 1 / 1 张</span>
         </div>
       </figcaption>
     </figure>
 
     <section class="photo-exif" th:if="${photo.exif != null}">
       <header class="photo-exif__head">
-        <h2 class="photo-exif__title" th:text="'拍摄信息'">拍摄信息</h2>
+        <h2 class="photo-exif__title" th:text="#{photo.exifTitle}">拍摄信息</h2>
         <span class="photo-exif__en" th:text="'EXIF'">EXIF</span>
       </header>
       <dl class="photo-exif__grid">
@@ -97,50 +110,55 @@
           class="photo-exif__item"
           th:if="${not #strings.isEmpty(photo.exif.make) or not #strings.isEmpty(photo.exif.model)}"
         >
-          <dt>相机</dt>
+          <dt th:text="#{photo.exifCamera}">相机</dt>
           <dd
             th:text="${#strings.trim((photo.exif.make ?: '') + ' ' + (photo.exif.model ?: ''))}"
           ></dd>
         </div>
         <div class="photo-exif__item" th:if="${not #strings.isEmpty(photo.exif.lensModel)}">
-          <dt>镜头</dt>
+          <dt th:text="#{photo.exifLens}">镜头</dt>
           <dd th:text="${photo.exif.lensModel}"></dd>
         </div>
         <div class="photo-exif__item" th:if="${photo.exif.dateTimeOriginal != null}">
-          <dt>拍摄时间</dt>
+          <dt th:text="#{photo.exifDateTaken}">拍摄时间</dt>
           <dd th:text="${#temporals.format(photo.exif.dateTimeOriginal, 'yyyy.MM.dd HH:mm')}"></dd>
         </div>
         <div class="photo-exif__item" th:if="${photo.exif.fNumber != null}">
-          <dt>光圈</dt>
+          <dt th:text="#{photo.exifAperture}">光圈</dt>
           <dd th:text="|f/${photo.exif.fNumber}|"></dd>
         </div>
         <div class="photo-exif__item" th:if="${not #strings.isEmpty(photo.exif.exposureTime)}">
-          <dt>曝光时间</dt>
-          <dd th:text="|${photo.exif.exposureTime} 秒|"></dd>
+          <dt th:text="#{photo.exifExposure}">曝光时间</dt>
+          <dd th:text="#{photo.exposureSeconds(${photo.exif.exposureTime})}"></dd>
         </div>
         <div class="photo-exif__item" th:if="${photo.exif.iso != null}">
-          <dt>感光度</dt>
+          <dt th:text="#{photo.exifIso}">感光度</dt>
           <dd th:text="|ISO ${photo.exif.iso}|"></dd>
         </div>
         <div class="photo-exif__item" th:if="${photo.exif.focalLength != null}">
-          <dt>焦距</dt>
+          <dt th:text="#{photo.exifFocalLength}">焦距</dt>
           <dd th:text="|${photo.exif.focalLength} mm|"></dd>
         </div>
         <div
           class="photo-exif__item"
           th:if="${photo.exif.imageWidth != null and photo.exif.imageHeight != null}"
         >
-          <dt>尺寸</dt>
+          <dt th:text="#{photo.exifDimensions}">尺寸</dt>
           <dd th:text="|${photo.exif.imageWidth} × ${photo.exif.imageHeight}|"></dd>
         </div>
         <div class="photo-exif__item" th:if="${not #strings.isEmpty(photo.exif.software)}">
-          <dt>处理软件</dt>
+          <dt th:text="#{photo.exifSoftware}">处理软件</dt>
           <dd th:text="${photo.exif.software}"></dd>
         </div>
       </dl>
     </section>
 
-    <nav class="post-nav" th:if="${prev != null or next != null}" aria-label="照片导航">
+    <nav
+      class="post-nav"
+      th:if="${prev != null or next != null}"
+      aria-label="照片导航"
+      th:aria-label="#{photo.navLabel}"
+    >
       <a class="post-nav__item" th:if="${prev != null}" th:href="@{${photoUrl.detail(prev)}}">
         <span class="label">
           <svg
@@ -154,13 +172,13 @@
           >
             <path d="m14 6-6 6 6 6" />
           </svg>
-          上一张
+          <th:block th:text="#{photo.prev}">上一张</th:block>
         </span>
         <span class="nt" th:text="${prev.spec.displayName}"></span>
       </a>
       <a class="post-nav__item next" th:if="${next != null}" th:href="@{${photoUrl.detail(next)}}">
         <span class="label">
-          下一张
+          <th:block th:text="#{photo.next}">下一张</th:block>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -179,7 +197,7 @@
 
     <section class="photo-neighbors" th:if="${not #lists.isEmpty(neighbors)}">
       <header class="photo-neighbors__head">
-        <h2 class="photo-neighbors__title" th:text="'附近照片'">附近照片</h2>
+        <h2 class="photo-neighbors__title" th:text="#{photo.nearby}">附近照片</h2>
         <span class="photo-neighbors__en" th:text="'NEARBY'">NEARBY</span>
       </header>
       <div class="photo-neighbors__track">

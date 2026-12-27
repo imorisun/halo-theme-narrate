@@ -28,7 +28,7 @@ export function initPage(replayScripts = false) {
   initRelativeTimes();
   initReadTime();
   initContentImages();
-  initProgressiveImages();
+  initProgressiveImages(qs<HTMLElement>("#swup") ?? document);
   initToc();
   initLinkCards();
   initLinkFilter();

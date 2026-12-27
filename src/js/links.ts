@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { qs, qsa } from "./utils";
 
 /* ---------------- 友链卡片 ---------------- */
@@ -59,7 +60,7 @@ export function initLinkCaptcha() {
   const captcha = qs<HTMLImageElement>("#link-application-captcha");
   if (!captcha) return;
   captcha.style.cursor = "pointer";
-  captcha.title = "点击刷新验证码";
+  captcha.title = getMessage("captchaRefresh");
   captcha.addEventListener("click", () => {
     const base = captcha.src.split("?")[0];
     captcha.src = `${base}?t=${Date.now()}`;

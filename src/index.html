@@ -1,20 +1,30 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="${site.title}">Narrate · 叙</title>
+    <th:block
+      th:with="
+        seoTitle=${site.title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=${posts.page == 1 ? site.url + '/' : ''}"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="hero">
     <span
       class="hero__glyph"
       aria-hidden="true"
-      th:text="${#strings.isEmpty(theme.config.brand?.hero_glyph) ? '叙' : theme.config.brand.hero_glyph}"
+      th:text="${#strings.isEmpty(theme.config.brand?.hero_glyph) ? #messages.msg('home.heroGlyphDefault') : theme.config.brand.hero_glyph}"
       >叙</span
     >
     <div class="hero__inner container">
       <div class="hero__kicker">
         <span class="pulse"></span>
         <span
-          th:text="${#strings.isEmpty(theme.config.brand?.hero_kicker) ? '叙 · 个人博客' : theme.config.brand.hero_kicker}"
+          th:text="${#strings.isEmpty(theme.config.brand?.hero_kicker) ? #messages.msg('home.heroKickerDefault') : theme.config.brand.hero_kicker}"
           >叙 · 个人博客</span
         >
       </div>
@@ -23,9 +33,9 @@
            不能用来拆分 {rot}，否则 r/o/t/花括号都会被当成分隔符，故改用 indexOf + substring -->
       <h1
         class="hero__statement"
-        th:with="statement=${theme.config.brand?.hero_statement ?: '在喧嚣里，留一处{rot}。'},
+        th:with="statement=${theme.config.brand?.hero_statement ?: #messages.msg('home.heroStatementDefault', '{rot}')},
                  rotAt=${#strings.indexOf(statement, '{rot}')},
-                 rotRaw=${theme.config.brand?.hero_rot_words ?: '笔墨栖居地\n思想避风港\n文字小天地\n心灵自留地'},
+                 rotRaw=${theme.config.brand?.hero_rot_words ?: #messages.msg('home.heroRotWordsDefault')},
                  rotFlat=${#strings.replace(#strings.replace(rotRaw, '\r', ''), '，', '\n')},
                  words=${#strings.replace(#strings.replace(rotFlat, ',', '\n'), '、', '\n')}"
       >
@@ -44,7 +54,7 @@
 
       <p
         class="hero__intro"
-        th:text="${#strings.isEmpty(theme.config.brand?.site_slogan) ? (site.subtitle ?: '一方文字自留地，记录生活、阅读与随想。') : theme.config.brand.site_slogan}"
+        th:text="${#strings.isEmpty(theme.config.brand?.site_slogan) ? (site.subtitle ?: #messages.msg('home.heroIntroDefault')) : theme.config.brand.site_slogan}"
       ></p>
 
       <div
@@ -55,29 +65,29 @@
         <div>
           <strong
             ><span th:attr="data-count=${posts.total}" th:text="${posts.total}">0</span
-            ><em>篇</em></strong
+            ><em th:text="#{home.heroPostsUnit}">篇</em></strong
           >
-          文章
+          <span th:text="#{home.heroPostsLabel}">文章</span>
         </div>
         <div>
           <strong
             ><span th:attr="data-count=${categoryCount}" th:text="${categoryCount}">0</span
-            ><em>类</em></strong
+            ><em th:text="#{home.heroCategoriesUnit}">类</em></strong
           >
-          分类
+          <span th:text="#{home.heroCategoriesLabel}">分类</span>
         </div>
         <div>
           <strong
             ><span th:attr="data-count=${tagCount}" th:text="${tagCount}">0</span
-            ><em>个</em></strong
+            ><em th:text="#{home.heroTagsUnit}">个</em></strong
           >
-          标签
+          <span th:text="#{home.heroTagsLabel}">标签</span>
         </div>
       </div>
 
       <div class="hero__actions">
         <a class="btn-primary" href="#latest">
-          <span>开始阅读</span>
+          <span th:text="#{home.heroStartReading}">开始阅读</span>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -89,16 +99,23 @@
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </a>
-        <a class="btn-ghost" th:href="@{${site.routes.archivesUri}}">归档全部</a>
+        <a
+          class="btn-ghost"
+          th:href="@{${site.routes.archivesUri}}"
+          th:text="#{home.heroArchivesAll}"
+          >归档全部</a
+        >
       </div>
     </div>
-    <a class="hero__scroll" href="#latest" aria-label="向下滚动">Scroll</a>
+    <a class="hero__scroll" href="#latest" aria-label="向下滚动" th:aria-label="#{home.scrollDown}"
+      >Scroll</a
+    >
   </section>
 
   <div class="statusbar">
     <div class="statusbar__inner container">
       <div class="statusbar__cell">
-        <span class="now-label">此刻</span>
+        <span class="now-label" th:text="#{home.nowLabel}">此刻</span>
         <span class="now-time" id="nowTime">00:00:00</span>
       </div>
       <span class="statusbar__sep"></span>
@@ -108,12 +125,13 @@
           class="now-greet"
           id="nowGreet"
           th:attr="data-greetings=${theme.config.home?.greetings}"
+          th:text="#{home.greetingDefault}"
           >早安，新的一天。</span
         >
       </div>
       <span class="statusbar__sep"></span>
       <div class="statusbar__cell statusbar__latest" th:if="${not #lists.isEmpty(posts.items)}">
-        <span class="now-label">最新</span>
+        <span class="now-label" th:text="#{home.latestLabel}">最新</span>
         <!-- 单独按发布时间查询，避免沿用列表默认排序（置顶优先）而显示成置顶文章 -->
         <th:block
           th:with="latest=${postFinder.list({page: 1, size: 1, sort: {'spec.publishTime,desc'}})}"
@@ -131,8 +149,10 @@
   <th:block th:if="${#lists.isEmpty(posts.items)}">
     <div class="container">
       <div class="ff-empty">
-        <b>还没有文章</b>
-        在 Halo Console 发布第一篇文章后，这里会自动出现内容。
+        <b th:text="#{home.emptyTitle}">还没有文章</b>
+        <span th:text="#{home.emptyDescription}"
+          >在 Halo Console 发布第一篇文章后，这里会自动出现内容。</span
+        >
       </div>
     </div>
   </th:block>
@@ -168,7 +188,12 @@
               </div>
             </div>
             <!-- 角标固定在封面右上角；分类标签固定在左上角，样式沿用源主题的分类 pill -->
-            <span class="spotlight-main__flag" th:if="${post.spec.pinned}">置顶精选</span>
+            <span
+              class="spotlight-main__flag"
+              th:if="${post.spec.pinned}"
+              th:text="#{home.pinnedBadge}"
+              >置顶精选</span
+            >
             <!-- 多分类：封面左上角的分类标签内联展示全部分类 -->
             <span class="tag spotlight-main__cat" th:if="${not #lists.isEmpty(post.categories)}">
               <th:block th:each="cat, catStat : ${post.categories}">
@@ -193,7 +218,7 @@
 
       <div class="rank" th:if="${#lists.size(posts.items) > 1}">
         <div class="rank__head">
-          <h2>编辑荐读</h2>
+          <h2 th:text="#{home.editorsPicks}">编辑荐读</h2>
           <span>Editor’s Picks</span>
         </div>
         <th:block
@@ -247,12 +272,17 @@
         <div class="container">
           <div class="moments__head">
             <h2>
-              <span>瞬间</span>
+              <span th:text="#{home.momentsTitle}">瞬间</span>
               <em>Moments</em>
             </h2>
-            <p>一些零碎的当下</p>
+            <p th:text="#{home.momentsSubtitle}">一些零碎的当下</p>
             <div class="moments__nav">
-              <button type="button" id="momPrev" aria-label="向左">
+              <button
+                type="button"
+                id="momPrev"
+                aria-label="向左"
+                th:aria-label="#{home.momentsPrev}"
+              >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -263,7 +293,12 @@
                   <path d="m14 6-6 6 6 6" />
                 </svg>
               </button>
-              <button type="button" id="momNext" aria-label="向右">
+              <button
+                type="button"
+                id="momNext"
+                aria-label="向右"
+                th:aria-label="#{home.momentsNext}"
+              >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -307,7 +342,8 @@
                       class="moment-img"
                       th:if="${content.medium[0].type.name == 'PHOTO'}"
                       th:src="${content.medium[0].url}"
-                      th:alt="瞬间"
+                      alt="瞬间"
+                      th:alt="#{home.momentImageAlt}"
                       width="178"
                       height="126"
                       loading="lazy"
@@ -341,9 +377,11 @@
                     <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
                     <circle cx="12" cy="10" r="2.4" />
                   </svg>
-                  <span>瞬间</span>
+                  <span th:text="#{home.momentLocation}">瞬间</span>
                 </span>
-                <a th:href="@{/moments/{name}(name=${moment.metadata.name})}" th:text="'查看 →'"
+                <a
+                  th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+                  th:text="#{home.momentView}"
                   >查看 →</a
                 >
               </div>
@@ -351,10 +389,14 @@
 
             <!-- 横滑末端的「查看全部」卡片：滚到最右侧时作为进入瞬间列表页的入口 -->
             <a class="moment moment--all" th:href="@{/moments}">
-              <span class="moment--all__glyph" aria-hidden="true">瞬</span>
+              <span class="moment--all__glyph" aria-hidden="true" th:text="#{home.momentsGlyph}"
+                >瞬</span
+              >
               <span class="moment--all__kicker">Moments · ALL</span>
               <span class="moment--all__foot">
-                <span class="moment--all__label">查看全部瞬间</span>
+                <span class="moment--all__label" th:text="#{home.momentsViewAll}"
+                  >查看全部瞬间</span
+                >
                 <span class="moment--all__arrow" aria-hidden="true">
                   <svg
                     viewBox="0 0 24 24"
@@ -395,10 +437,10 @@
                   </div>
                   <p
                     class="cat-section__desc"
-                    th:text="${not #strings.isEmpty(cat.spec.description) ? cat.spec.description : '收录这一类下的文字。'}"
+                    th:text="${not #strings.isEmpty(cat.spec.description) ? cat.spec.description : #messages.msg('home.categoryDescriptionDefault')}"
                   ></p>
                   <a class="cat-section__more" th:href="@{${cat.status.permalink}}">
-                    <span>查看全部</span>
+                    <span th:text="#{home.viewAll}">查看全部</span>
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -428,7 +470,7 @@
                         <span th:text="${post.owner?.displayName ?: site.title}"></span>
                         <span
                           th:if="${theme.config.post?.show_views != false}"
-                          th:text="| · ${post.stats?.visit ?: 0} 阅读|"
+                          th:text="${' · ' + #messages.msg('home.views', post.stats?.visit ?: 0)}"
                         ></span>
                       </div>
                     </div>

@@ -12,22 +12,39 @@
 -->
 <include src="layout.html">
   <template name="head">
-    <title th:text="|${#strings.isEmpty(title) ? '装备' : title} · ${site.title}|">
+    <title
+      th:text="|${#strings.isEmpty(title) ? #messages.msg('page.equipments.title') : title} · ${site.title}|"
+    >
       装备 · Narrate
     </title>
+    <th:block
+      th:with="
+        seoTitle=${#strings.isEmpty(title) ? #messages.msg('page.equipments.title') : title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=''"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="page-hero">
     <span
       class="page-hero__glyph"
       aria-hidden="true"
-      th:text="${#strings.isEmpty(title) ? '装' : #strings.substring(title, 0, 1)}"
+      th:text="${#strings.isEmpty(title) ? #messages.msg('equipments.glyph') : #strings.substring(title, 0, 1)}"
       >装</span
     >
     <div class="container">
-      <div class="page-hero__kicker">EQUIPMENT · 装备</div>
-      <h1 class="page-hero__title" th:text="${#strings.isEmpty(title) ? '装备' : title}">装备</h1>
-      <p class="page-hero__sub">
+      <div class="page-hero__kicker" th:text="#{equipments.kicker}">EQUIPMENT · 装备</div>
+      <h1
+        class="page-hero__title"
+        th:text="${#strings.isEmpty(title) ? #messages.msg('page.equipments.title') : title}"
+      >
+        装备
+      </h1>
+      <p class="page-hero__sub" th:text="#{equipments.subtitle}">
         日常在用的器物都记在这里：桌面上的输入设备、随身的相机与工具，以及那些经得起长期使用的选择。
       </p>
     </div>
@@ -40,12 +57,18 @@
       groupSuffix=${currentGroup != null ? '?group=' + #uris.escapeQueryParam(currentGroup) : ''}"
   >
     <!-- 分组筛选：链接由服务端生成，当前分组按查询串标记 -->
-    <nav class="equip-filter" th:if="${not #lists.isEmpty(groups)}" aria-label="装备分组">
+    <nav
+      class="equip-filter"
+      th:if="${not #lists.isEmpty(groups)}"
+      th:aria-label="#{equipments.filterAria}"
+      aria-label="装备分组"
+    >
       <a
         class="equip-filter__item"
         th:classappend="${currentGroup == null} ? 'is-active' : ''"
         th:attr="aria-current=${currentGroup == null} ? 'page' : null"
         th:href="@{/equipments}"
+        th:text="#{equipments.filterAll}"
         >全部</a
       >
       <a
@@ -65,10 +88,15 @@
     </nav>
 
     <div class="link-stats">
-      <span><b th:text="${equipments.total}">0</b> 件装备</span>
+      <span
+        ><b th:text="${equipments.total}">0</b>
+        <span th:text="#{equipments.countUnit}">件装备</span></span
+      >
       <th:block th:if="${equipments.totalPages > 1}">
         <i></i>
-        <span th:text="|第 ${equipments.page} / ${equipments.totalPages} 页|">第 1 页</span>
+        <span th:text="#{equipments.pageInfo(${equipments.page}, ${equipments.totalPages})}"
+          >第 1 页</span
+        >
       </th:block>
     </div>
 
@@ -80,7 +108,7 @@
           th:href="${not #strings.isEmpty(equipment.spec.url) ? equipment.spec.url : null}"
           target="_blank"
           rel="noopener noreferrer"
-          th:attr="aria-label=${not #strings.isEmpty(equipment.spec.url)} ? '访问' + equipment.spec.displayName : null"
+          th:attr="aria-label=${not #strings.isEmpty(equipment.spec.url)} ? #messages.msg('equipments.visit', equipment.spec.displayName) : null"
         >
           <img
             class="equip-card__image"
@@ -144,13 +172,17 @@
     </div>
 
     <div class="ff-empty" th:if="${#lists.isEmpty(equipments.items)}">
-      <b>暂无装备</b>
+      <b th:text="#{equipments.emptyTitle}">暂无装备</b>
       <span
-        th:text="${currentGroup != null ? '当前分组下还没有装备，换个分组看看。' : '在 Halo Console 的「装备管理」中添加装备后，这里会自动展示。'}"
+        th:text="${currentGroup != null ? #messages.msg('equipments.emptyGrouped') : #messages.msg('equipments.emptyNoData')}"
       >
         在 Halo Console 的「装备管理」中添加装备后，这里会自动展示。
       </span>
-      <a class="equip-empty__reset" th:if="${currentGroup != null}" th:href="@{/equipments}"
+      <a
+        class="equip-empty__reset"
+        th:if="${currentGroup != null}"
+        th:href="@{/equipments}"
+        th:text="#{equipments.reset}"
         >查看全部装备</a
       >
     </div>
@@ -164,6 +196,7 @@
         current=${equipments.page},
         windowStart=${equipments.totalPages <= 5 ? 1 : (equipments.page <= 3 ? 1 : (equipments.page >= equipments.totalPages - 2 ? equipments.totalPages - 4 : equipments.page - 1))},
         windowEnd=${equipments.totalPages <= 5 ? equipments.totalPages : (equipments.page <= 3 ? 5 : (equipments.page >= equipments.totalPages - 2 ? equipments.totalPages : equipments.page + 1))}"
+      th:aria-label="#{equipments.pageNav}"
       aria-label="分页导航"
     >
       <ul class="pagination">
@@ -174,6 +207,8 @@
             rel="first"
             title="首页"
             aria-label="首页"
+            th:title="#{equipments.pageFirst}"
+            th:aria-label="#{equipments.pageFirst}"
             >«</a
           >
           <span th:unless="${current > 1}" aria-hidden="true">«</span>
@@ -185,6 +220,8 @@
             rel="prev"
             title="上一页"
             aria-label="上一页"
+            th:title="#{equipments.pagePrev}"
+            th:aria-label="#{equipments.pagePrev}"
             >←</a
           >
           <span th:unless="${equipments.hasPrevious()}" aria-hidden="true">←</span>
@@ -193,8 +230,8 @@
         <li th:if="${windowStart > 1}">
           <a
             th:href="@{${'/equipments' + groupSuffix}}"
-            th:title="'第 1 页'"
-            th:aria-label="'第 1 页'"
+            th:title="#{equipments.pageNumber(1)}"
+            th:aria-label="#{equipments.pageNumber(1)}"
             >1</a
           >
         </li>
@@ -208,8 +245,8 @@
           <a
             th:unless="${n == current}"
             th:href="@{${'/equipments/page/' + n + groupSuffix}}"
-            th:title="${'第 ' + n + ' 页'}"
-            th:aria-label="${'第 ' + n + ' 页'}"
+            th:title="#{equipments.pageNumber(${n})}"
+            th:aria-label="#{equipments.pageNumber(${n})}"
             th:text="${n}"
           ></a>
         </li>
@@ -218,8 +255,8 @@
         <li th:if="${windowEnd < total}">
           <a
             th:href="@{${'/equipments/page/' + total + groupSuffix}}"
-            th:title="${'第 ' + total + ' 页'}"
-            th:aria-label="${'第 ' + total + ' 页'}"
+            th:title="#{equipments.pageNumber(${total})}"
+            th:aria-label="#{equipments.pageNumber(${total})}"
             th:text="${total}"
           ></a>
         </li>
@@ -231,6 +268,8 @@
             rel="next"
             title="下一页"
             aria-label="下一页"
+            th:title="#{equipments.pageNext}"
+            th:aria-label="#{equipments.pageNext}"
             >→</a
           >
           <span th:unless="${equipments.hasNext()}" aria-hidden="true">→</span>
@@ -242,6 +281,8 @@
             rel="last"
             title="末页"
             aria-label="末页"
+            th:title="#{equipments.pageLast}"
+            th:aria-label="#{equipments.pageLast}"
             >»</a
           >
           <span th:unless="${current < total}" aria-hidden="true">»</span>

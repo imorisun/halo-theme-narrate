@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { qs } from "./utils";
 
 /* ---------------- 主题切换 ---------------- */
@@ -15,7 +16,7 @@ export function initThemeToggle() {
     if (themeColorMeta) themeColorMeta.content = dark ? "#121316" : "#fbfbfa";
     // 按钮文案说明「点击后会切换到哪种模式」，读屏用户可感知当前状态
     if (button) {
-      const label = dark ? "切换到浅色模式" : "切换到深色模式";
+      const label = getMessage(dark ? "themeToLight" : "themeToDark");
       button.setAttribute("aria-label", label);
       button.title = label;
     }

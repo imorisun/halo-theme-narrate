@@ -1,3 +1,4 @@
+import { formatMessage, getMessage } from "./i18n";
 import { prefersReducedMotion, qs, qsa, registerPageCleanup } from "./utils";
 
 /* ---------------- 相对时间 ---------------- */
@@ -5,16 +6,16 @@ function relativeTime(value: string): string {
   const timestamp = new Date(value).getTime();
   if (Number.isNaN(timestamp)) return "";
   const diff = Date.now() - timestamp;
-  if (diff < 60_000) return "刚刚";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}分钟前`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}小时前`;
-  if (diff < 2_592_000_000) return `${Math.floor(diff / 86_400_000)}天前`;
+  if (diff < 60_000) return getMessage("justNow");
+  if (diff < 3_600_000) return formatMessage("minutesAgo", Math.floor(diff / 60_000));
+  if (diff < 86_400_000) return formatMessage("hoursAgo", Math.floor(diff / 3_600_000));
+  if (diff < 2_592_000_000) return formatMessage("daysAgo", Math.floor(diff / 86_400_000));
 
   const date = new Date(timestamp);
   const today = new Date();
   const pad = (value: number) => (value < 10 ? `0${value}` : `${value}`);
   return date.getFullYear() === today.getFullYear()
-    ? `${date.getMonth() + 1}月${date.getDate()}日`
+    ? formatMessage("monthDay", date.getMonth() + 1, date.getDate())
     : `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
@@ -39,10 +40,9 @@ export function initReadTime() {
   const length = (content.textContent ?? "").replace(/\s+/g, "").length;
   const minutes = Math.max(1, Math.ceil(length / 350));
   targets.forEach((target) => {
-    target.textContent = (target.dataset.readTimeTemplate ?? "约 {n} 分钟").replace(
-      "{n}",
-      String(minutes),
-    );
+    target.textContent = (target.dataset.readTimeTemplate ?? getMessage("readTimeFallback"))
+      .replace("{n}", String(minutes))
+      .replace("{0}", String(minutes));
   });
 }
 

@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { isTinyImage, qs, qsa } from "./utils";
 
 /* ---------------- 正文图片：懒加载 / figure / 灯箱 ---------------- */
@@ -13,6 +14,42 @@ let lightboxItems: LightboxItem[] = [];
 let lightboxIndex = 0;
 /** 打开灯箱前的焦点位置，关闭后需要还原 */
 let lastFocused: HTMLElement | null = null;
+/** 灯箱打开期间被设为 inert 的背景容器 */
+let inertTargets: HTMLElement[] = [];
+
+function setBackgroundInert(inert: boolean) {
+  if (inert) {
+    inertTargets = qsa<HTMLElement>("#swup, .site-header, .site-footer").filter(
+      (target) => !target.inert,
+    );
+    inertTargets.forEach((target) => {
+      target.inert = true;
+    });
+  } else {
+    inertTargets.forEach((target) => {
+      target.inert = false;
+    });
+    inertTargets = [];
+  }
+}
+
+function getLightboxButtons(element: HTMLElement): HTMLElement[] {
+  return qsa<HTMLElement>("button", element).filter(
+    (button) => !button.hasAttribute("hidden") && button.getClientRects().length > 0,
+  );
+}
+
+function closeLightboxElement(restoreFocus: boolean) {
+  if (!lightbox) return;
+  lightbox.classList.remove("open");
+  setLightboxScrollLock(false);
+  setBackgroundInert(false);
+  if (restoreFocus && lastFocused?.isConnected) {
+    // 焦点归还给触发元素，键盘用户不会丢失当前位置
+    lastFocused.focus({ preventScroll: true });
+  }
+  lastFocused = null;
+}
 
 function ensureLightbox(): HTMLElement {
   if (lightbox) return lightbox;
@@ -21,51 +58,87 @@ function ensureLightbox(): HTMLElement {
   element.className = "narrate-lightbox";
   element.setAttribute("role", "dialog");
   element.setAttribute("aria-modal", "true");
-  element.setAttribute("aria-label", "图片预览");
+  element.setAttribute("aria-label", getMessage("lightboxLabel"));
   // 容器本身可聚焦，打开时把焦点移入对话框
   element.setAttribute("tabindex", "-1");
   element.innerHTML = `
-    <button class="narrate-lightbox__btn narrate-lightbox__close" aria-label="关闭">
+    <button type="button" class="narrate-lightbox__btn narrate-lightbox__close" aria-label="${getMessage("lightboxClose")}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
-    <button class="narrate-lightbox__btn narrate-lightbox__prev" aria-label="上一张">
+    <button type="button" class="narrate-lightbox__btn narrate-lightbox__prev" aria-label="${getMessage("lightboxPrevious")}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg>
     </button>
-    <img alt="">
-    <button class="narrate-lightbox__btn narrate-lightbox__next" aria-label="下一张">
+    <img alt="" decoding="async">
+    <button type="button" class="narrate-lightbox__btn narrate-lightbox__next" aria-label="${getMessage("lightboxNext")}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg>
     </button>
-    <div class="narrate-lightbox__count"></div>`;
+    <div class="narrate-lightbox__count" aria-live="polite"></div>`;
 
   document.body.appendChild(element);
   lightbox = element;
   lightboxImage = qs<HTMLImageElement>("img", element);
   lightboxCount = qs<HTMLElement>(".narrate-lightbox__count", element);
 
-  // 必须复用统一的解锁逻辑：只移除类会漏掉 padding 复位与状态标记，
-  // 导致二次打开灯箱时滚动锁失效（背景可滚动、右侧留白残留）
-  const close = () => {
-    element.classList.remove("open");
-    setLightboxScrollLock(false);
-    // 焦点归还给触发元素，键盘用户不会丢失当前位置
-    lastFocused?.focus({ preventScroll: true });
-    lastFocused = null;
-  };
-  qs(".narrate-lightbox__close", element)?.addEventListener("click", close);
+  qs(".narrate-lightbox__close", element)?.addEventListener("click", () =>
+    closeLightboxElement(true),
+  );
   element.addEventListener("click", (event) => {
-    if (event.target === element) close();
+    if (event.target === element) closeLightboxElement(true);
   });
   qs(".narrate-lightbox__prev", element)?.addEventListener("click", () => moveLightbox(-1));
   qs(".narrate-lightbox__next", element)?.addEventListener("click", () => moveLightbox(1));
 
   document.addEventListener("keydown", (event) => {
     if (!element.classList.contains("open")) return;
-    if (event.key === "Escape") close();
-    if (event.key === "ArrowLeft") moveLightbox(-1);
-    if (event.key === "ArrowRight") moveLightbox(1);
+
+    if (event.key === "Tab") {
+      // 焦点在灯箱内循环，避免 Tab 移到被 inert 的页面背景
+      const buttons = getLightboxButtons(element);
+      if (!buttons.length) {
+        event.preventDefault();
+        element.focus({ preventScroll: true });
+        return;
+      }
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = active instanceof HTMLElement && buttons.includes(active);
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          last.focus({ preventScroll: true });
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeLightboxElement(true);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveLightbox(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveLightbox(1);
+    }
   });
 
   return element;
+}
+
+/** 预加载相邻图片，减少切换时的等待 */
+function preloadAdjacentImages() {
+  if (lightboxItems.length < 2) return;
+  [lightboxIndex - 1, lightboxIndex + 1].forEach((offset) => {
+    const item = lightboxItems[(offset + lightboxItems.length) % lightboxItems.length];
+    if (!item?.src) return;
+    const preload = new Image();
+    preload.src = item.src;
+  });
 }
 
 function moveLightbox(step: number) {
@@ -73,8 +146,9 @@ function moveLightbox(step: number) {
   lightboxIndex = (lightboxIndex + step + lightboxItems.length) % lightboxItems.length;
   const item = lightboxItems[lightboxIndex];
   lightboxImage.src = item.src;
-  lightboxImage.alt = item.alt;
+  lightboxImage.alt = item.alt || getMessage("lightboxFallbackAlt");
   if (lightboxCount) lightboxCount.textContent = `${lightboxIndex + 1} / ${lightboxItems.length}`;
+  preloadAdjacentImages();
 }
 
 let lightboxScrollLocked = false;
@@ -116,14 +190,16 @@ function openLightbox(items: LightboxItem[], index: number) {
   const item = items[index];
   if (lightboxImage) {
     lightboxImage.src = item.src;
-    lightboxImage.alt = item.alt;
+    lightboxImage.alt = item.alt || getMessage("lightboxFallbackAlt");
   }
   if (lightboxCount) lightboxCount.textContent = `${index + 1} / ${items.length}`;
   syncLightboxNav();
   if (document.activeElement instanceof HTMLElement) lastFocused = document.activeElement;
   element.classList.add("open");
   setLightboxScrollLock(true);
-  // 焦点移入对话框，防止 Tab 继续在背景内容中移动
+  setBackgroundInert(true);
+  preloadAdjacentImages();
+  // 焦点移入对话框，Tab 在对话框内循环
   element.focus({ preventScroll: true });
 }
 
@@ -146,16 +222,22 @@ export function initContentImages() {
       if (isTinyImage(image)) image.classList.add("is-small");
 
       const parent = image.parentElement;
-      const isSoloImage =
+      const isSoloParagraph =
         parent?.tagName === "P" &&
         (parent.textContent ?? "").trim() === "" &&
         parent.children.length === 1;
+      const onlyChild = parent?.firstElementChild;
+      const isLinkedImage =
+        onlyChild?.tagName === "A" &&
+        onlyChild.children.length === 1 &&
+        onlyChild.firstElementChild === image;
 
-      if (isSoloImage && parent) {
+      if (isSoloParagraph && parent && (onlyChild === image || isLinkedImage)) {
         const figure = document.createElement("figure");
         figure.className = "post__image";
         parent.replaceWith(figure);
-        figure.appendChild(image);
+        // 图片外有链接时连同链接一起保留，避免破坏点击与右键行为
+        figure.appendChild(onlyChild === image ? image : onlyChild);
 
         const alt = image.getAttribute("alt") ?? "";
         const title = image.getAttribute("title") ?? "";
@@ -176,9 +258,8 @@ export function initContentImages() {
 }
 
 export function closeLightbox() {
-  if (!lightbox) return;
-  lightbox.classList.remove("open");
-  setLightboxScrollLock(false);
+  // 页面切换时只清理状态，不把焦点抢回即将卸载的旧页面
+  closeLightboxElement(false);
 }
 
 /** 灯箱使用事件委托，只需在全局初始化一次 */

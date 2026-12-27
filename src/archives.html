@@ -1,36 +1,48 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|归档 · ${site.title}|">归档 · Narrate</title>
+    <title th:text="|#{page.archives.title} · ${site.title}|">归档 · Narrate</title>
+    <th:block
+      th:with="
+        seoTitle=#{page.archives.title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=${archives.page == 1 ? site.url + site.routes.archivesUri : ''}"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="page-hero">
-    <span class="page-hero__glyph" aria-hidden="true" th:text="'往'">往</span>
+    <span class="page-hero__glyph" aria-hidden="true" th:text="#{archive.glyph}">往</span>
     <div class="container">
-      <div class="page-hero__kicker">ARCHIVE · 归档</div>
-      <h1 class="page-hero__title" th:text="'全部文章'">全部文章</h1>
-      <p class="page-hero__sub" th:text="'按时间倒序排列，记录每一次落笔。'">
-        按时间倒序排列，记录每一次落笔。
-      </p>
+      <div class="page-hero__kicker" th:text="#{archive.kicker}">ARCHIVE · 归档</div>
+      <h1 class="page-hero__title" th:text="#{archive.title}">全部文章</h1>
+      <p class="page-hero__sub" th:text="#{archive.subtitle}">按时间倒序排列，记录每一次落笔。</p>
     </div>
   </section>
 
   <div class="page-wrap container" id="pager-region">
     <div class="arc-total">
-      <span>共</span>
+      <span th:text="#{archive.totalPrefix}">共</span>
       <b data-archive-total th:text="${postFinder.list(1, 1).total}">0</b>
-      <span>篇文章</span>
+      <span th:text="#{archive.totalSuffix}">篇文章</span>
       <span class="sep">·</span>
-      <span th:text="|第 ${archives.page} / ${archives.totalPages} 页|">第 1 页</span>
+      <span th:text="#{archive.pageInfo(${archives.page}, ${archives.totalPages})}">第 1 页</span>
     </div>
 
     <th:block th:each="archive : ${archives.items}">
       <section class="arc-year" data-archive-year>
         <h2 class="arc-year__head">
           <span th:text="${archive.year}">2026</span>
-          <em>共 <span data-archive-year-count>0</span> 篇</em>
+          <em
+            ><span th:text="#{archive.yearCountPrefix}">共</span>
+            <span data-archive-year-count>0</span>
+            <span th:text="#{archive.yearCountSuffix}">篇</span></em
+          >
         </h2>
         <th:block th:each="month : ${archive.months}">
-          <h3 class="arc-month"><b th:text="|${month.month} 月|">01 月</b></h3>
+          <h3 class="arc-month"><b th:text="#{archive.month(${month.month})}">01 月</b></h3>
           <ul class="archive-list">
             <li class="archive-item" th:each="post : ${month.posts}">
               <time
@@ -57,8 +69,8 @@
     </th:block>
 
     <div class="ff-empty" th:if="${#lists.isEmpty(archives.items)}">
-      <b>暂无归档</b>
-      发布文章后，这里会按年月自动生成归档。
+      <b th:text="#{archive.emptyTitle}">暂无归档</b>
+      <span th:text="#{archive.emptyHint}">发布文章后，这里会按年月自动生成归档。</span>
     </div>
 
     <th:block th:with="pager=${archives}, pagerBase=${site.routes.archivesUri}">

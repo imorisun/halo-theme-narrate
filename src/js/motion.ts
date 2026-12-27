@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { prefersReducedMotion, qs, qsa, registerPageCleanup } from "./utils";
 
 /* ---------------- 返回顶部 / 阅读进度 ---------------- */
@@ -101,11 +102,11 @@ export function initCounters() {
 
 /* ---------------- 首页「此刻」与问候 ---------------- */
 const DEFAULT_GREETINGS = [
-  "早安，新的一天。",
-  "午安，记得好好吃饭。",
-  "下午好，慢慢来。",
-  "夜色温柔，适合写字。",
-  "夜深了，写点什么吧。",
+  () => getMessage("greetMorning"),
+  () => getMessage("greetNoon"),
+  () => getMessage("greetAfternoon"),
+  () => getMessage("greetEvening"),
+  () => getMessage("greetLateNight"),
 ];
 
 /** 按访客本地时间返回问候语序号：上午 / 午间 / 下午 / 夜晚 / 深夜 */
@@ -127,7 +128,7 @@ export function initClock() {
     .split(/\r?\n/)
     .map((item) => item.trim())
     .filter(Boolean);
-  const greetings = configured.length ? configured : DEFAULT_GREETINGS;
+  const greetings = configured.length ? configured : DEFAULT_GREETINGS.map((item) => item());
 
   const pad = (value: number) => (value < 10 ? `0${value}` : `${value}`);
   const tick = () => {

@@ -4,6 +4,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupProgressPlugin from "@swup/progress-plugin";
 import Swup from "swup";
 
+import { getMessage } from "./i18n";
 import { closeLightbox } from "./lightbox";
 import { initPage, initPageMotion } from "./page";
 import { prefersReducedMotion, runPageCleanups } from "./utils";
@@ -46,8 +47,14 @@ export function initSwup() {
         respectReducedMotion: true,
         headingSelector: ["main h1", "h1"],
         announcements: {
-          "zh-CN": { visit: "已打开：{title}", url: "已打开新页面：{url}" },
-          "*": { visit: "已打开：{title}", url: "已打开新页面：{url}" },
+          [document.documentElement.lang || "zh-CN"]: {
+            visit: getMessage("swupVisit"),
+            url: getMessage("swupUrl"),
+          },
+          "*": {
+            visit: getMessage("swupVisit"),
+            url: getMessage("swupUrl"),
+          },
         },
       }),
       // 顶部细进度条，弱化等待感

@@ -17,9 +17,32 @@ function initMenuExpand() {
   });
 }
 
+/* ---------------- 多语言切换器 ---------------- */
+/* details 原生支持键盘展开；这里补齐点击外部收起与 Esc 关闭并还焦点 */
+function initLangSwitch() {
+  const switchers = qsa<HTMLDetailsElement>(".lang-switch");
+  if (!switchers.length) return;
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    const inside = target?.closest(".lang-switch");
+    switchers.forEach((switcher) => {
+      if (switcher !== inside) switcher.open = false;
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const openSwitcher = switchers.find((switcher) => switcher.open);
+    if (!openSwitcher) return;
+    openSwitcher.open = false;
+    qs<HTMLElement>("summary", openSwitcher)?.focus({ preventScroll: true });
+  });
+}
+
 /* ---------------- 移动端菜单 ---------------- */
 export function initNavigation() {
   initMenuExpand();
+  initLangSwitch();
 
   const toggle = qs<HTMLButtonElement>("#navToggle");
   const nav = qs<HTMLElement>("#nav");

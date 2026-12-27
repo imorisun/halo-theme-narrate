@@ -14,11 +14,11 @@
     · 首句在非分享视图下取卡片流第一条，避免重复请求与同一句重复出现。
 -->
 <section class="page-hero">
-  <span class="page-hero__glyph" aria-hidden="true">言</span>
+  <span class="page-hero__glyph" aria-hidden="true" th:text="#{hitokoto.glyph}">言</span>
   <div class="container">
-    <div class="page-hero__kicker">HITOKOTO · 轻言</div>
-    <h1 class="page-hero__title">轻言</h1>
-    <p class="page-hero__sub">
+    <div class="page-hero__kicker" th:text="#{hitokoto.kicker}">HITOKOTO · 轻言</div>
+    <h1 class="page-hero__title" th:text="#{page.hitokoto.title}">轻言</h1>
+    <p class="page-hero__sub" th:text="#{hitokoto.subtitle}">
       轻拾人间辞藻，言说万千心绪。诗词、台词与随想，都在这里化作一句可以带走的片刻。
     </p>
   </div>
@@ -37,8 +37,19 @@
   >
     <!-- 分类筛选：仅列出已有句子的分类，计数由插件实时统计 -->
     <div class="hito-toolbar">
-      <nav class="hito-cats" data-hito-cats aria-label="句子分类">
-        <button class="hito-chip is-active" type="button" data-hito-cat="" aria-pressed="true">
+      <nav
+        class="hito-cats"
+        data-hito-cats
+        th:aria-label="#{hitokoto.catsAria}"
+        aria-label="句子分类"
+      >
+        <button
+          class="hito-chip is-active"
+          type="button"
+          data-hito-cat=""
+          aria-pressed="true"
+          th:text="#{hitokoto.filterAll}"
+        >
           全部
         </button>
         <button
@@ -85,7 +96,9 @@
     th:attr="data-name=${s.name},data-jump-url=${s.jumpUrl}"
   >
     <span class="hito-stage__mark" aria-hidden="true">“</span>
-    <span class="hito-stage__flag" th:if="${shareView == true}">分享的句子</span>
+    <span class="hito-stage__flag" th:if="${shareView == true}" th:text="#{hitokoto.sharedFlag}"
+      >分享的句子</span
+    >
     <blockquote class="hito-stage__quote" data-hito-quote th:text="${s.content}">
       句子内容
     </blockquote>
@@ -93,7 +106,7 @@
       <span
         class="hito-stage__author"
         data-hito-author
-        th:text="${#strings.isEmpty(s.author) ? '佚名' : s.author}"
+        th:text="${#strings.isEmpty(s.author) ? #messages.msg('hitokoto.unknownAuthor') : s.author}"
         >佚名</span
       >
       <!-- 来源与作者以「作者 · 《来源》」排版；来源可能自带书名号，避免重复包裹 -->
@@ -107,7 +120,7 @@
           data-hito-source
           th:classappend="${s.jumpUrl == null} ? 'is-plain' : ''"
           th:attr="href=${s.jumpUrl},target=${s.jumpUrl != null ? '_blank' : null},rel=${s.jumpUrl != null ? 'noopener noreferrer' : null}"
-          th:text="${#strings.startsWith(book, '《') and #strings.endsWith(book, '》') ? book : '《' + book + '》'}"
+          th:text="${#strings.startsWith(book, '《') and #strings.endsWith(book, '》') ? book : #messages.msg('hitokoto.sourceWrap', book)}"
           >《来源》</a
         >
       </th:block>
@@ -126,7 +139,7 @@
           <path d="M20 11a8 8 0 1 0-2.3 6.2" />
           <path d="M20 5v6h-6" />
         </svg>
-        换一句
+        <span th:text="#{hitokoto.refresh}">换一句</span>
       </button>
       <a
         class="hito-act hito-act--like"
@@ -137,6 +150,7 @@
         th:attr="data-name=${s.name}"
         aria-pressed="false"
         aria-label="点赞"
+        th:aria-label="#{hitokoto.like}"
       >
         <svg
           viewBox="0 0 24 24"
@@ -170,7 +184,7 @@
           <rect x="9" y="9" width="11" height="11" rx="2" />
           <path d="M5 15V5a2 2 0 0 1 2-2h8" />
         </svg>
-        分享
+        <span th:text="#{hitokoto.share}">分享</span>
       </a>
     </div>
   </figure>
@@ -179,11 +193,14 @@
     <p class="hito-card__text" th:text="${s.content}">句子内容</p>
     <div class="hito-card__foot">
       <span class="hito-card__meta">
-        <span th:text="${#strings.isEmpty(s.author) ? '佚名' : s.author}">佚名</span>
+        <span
+          th:text="${#strings.isEmpty(s.author) ? #messages.msg('hitokoto.unknownAuthor') : s.author}"
+          >佚名</span
+        >
         <span
           th:if="${s.source != null and not #strings.isEmpty(#strings.trim(s.source))}"
           th:with="book=${#strings.trim(s.source)}"
-          th:text="${#strings.startsWith(book, '《') and #strings.endsWith(book, '》') ? book : '《' + book + '》'}"
+          th:text="${#strings.startsWith(book, '《') and #strings.endsWith(book, '》') ? book : #messages.msg('hitokoto.sourceWrap', book)}"
           >《来源》</span
         >
       </span>
@@ -196,6 +213,7 @@
         th:attr="data-name=${s.name}"
         aria-pressed="false"
         aria-label="点赞"
+        th:aria-label="#{hitokoto.like}"
       >
         <svg
           viewBox="0 0 24 24"
@@ -217,7 +235,7 @@
       th:href="${s.jumpUrl}"
       target="_blank"
       rel="noopener noreferrer"
-      >阅读原文 <span aria-hidden="true">→</span></a
+      ><span th:text="#{hitokoto.readOriginal}">阅读原文</span> <span aria-hidden="true">→</span></a
     >
   </article>
 </th:block>

@@ -56,6 +56,24 @@
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s linear infinite;
 }
+/* 固定尺寸缩略图的动态包裹层：占位微光与图片本身圆角、尺寸对齐 */
+.js .img-frame--inline {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: top;
+  border-radius: var(--radius-sm);
+}
+/* 缺少宽高属性的大图在加载前保留基础占位高度，避免占位微光不可见 */
+.js .post-content figure.is-img-loading,
+.js .post__image.is-img-loading {
+  min-height: 160px;
+}
+.js .moment-detail__photo.is-img-loading {
+  min-height: clamp(180px, 42vw, 360px);
+}
+.js .photo-figure__stage.is-img-loading {
+  min-height: clamp(200px, 46vh, 420px);
+}
 /* 没有包裹容器的独立图片：用图片自身背景兜底占位 */
 .js .img-progressive--solo {
   opacity: 1;

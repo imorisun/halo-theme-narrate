@@ -1,22 +1,37 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|朋友圈 · ${site.title}|">朋友圈 · Narrate</title>
+    <title th:text="|#{page.friends.title} · ${site.title}|">朋友圈 · Narrate</title>
+    <th:block
+      th:with="
+        seoTitle=#{page.friends.title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=''"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="page-hero">
-    <span class="page-hero__glyph" aria-hidden="true" th:text="'朋'">朋</span>
+    <span class="page-hero__glyph" aria-hidden="true" th:text="#{friends.glyph}">朋</span>
     <div class="container">
-      <div class="page-hero__kicker">FRIENDS · 朋友动态</div>
-      <h1 class="page-hero__title" th:text="'朋友最近发布'">朋友最近发布</h1>
-      <p class="page-hero__sub">聚合友站们的新文章，每小时更新一次。他们更新，这里就会动。</p>
+      <div class="page-hero__kicker" th:text="#{friends.kicker}">FRIENDS · 朋友动态</div>
+      <h1 class="page-hero__title" th:text="#{friends.title}">朋友最近发布</h1>
+      <p class="page-hero__sub" th:text="#{friends.subtitle}">
+        聚合友站们的新文章，每小时更新一次。他们更新，这里就会动。
+      </p>
     </div>
   </section>
 
   <div class="page-wrap container">
     <div class="link-stats">
-      <span><b th:text="${friends.total}">0</b> 条动态</span>
+      <span
+        ><b th:text="${friends.total}">0</b>
+        <span th:text="#{friends.countUnit}">条动态</span></span
+      >
       <i></i>
-      <span th:text="|第 ${friends.page} / ${friends.totalPages} 页|">第 1 页</span>
+      <span th:text="#{friends.pageInfo(${friends.page}, ${friends.totalPages})}">第 1 页</span>
     </div>
 
     <div class="ff-list" id="pager-region" th:if="${not #lists.isEmpty(friends.items)}">
@@ -45,8 +60,10 @@
     </div>
 
     <div class="ff-empty" th:if="${#lists.isEmpty(friends.items)}">
-      <b>暂无好友动态</b>
-      请安装并启用「朋友圈」插件，并在插件设置中添加友链 RSS 地址。
+      <b th:text="#{friends.emptyTitle}">暂无好友动态</b>
+      <span th:text="#{friends.emptyHint}"
+        >请安装并启用「朋友圈」插件，并在插件设置中添加友链 RSS 地址。</span
+      >
     </div>
 
     <th:block th:with="pager=${friends}, pagerBase='/friends'">

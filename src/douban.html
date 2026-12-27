@@ -13,24 +13,39 @@
 -->
 <include src="layout.html">
   <template name="head">
-    <title th:text="|${#strings.isEmpty(title) ? '豆瓣记录' : title} · ${site.title}|">
+    <title
+      th:text="|${#strings.isEmpty(title) ? #messages.msg('page.douban.title') : title} · ${site.title}|"
+    >
       豆瓣记录 · Narrate
     </title>
+    <th:block
+      th:with="
+        seoTitle=${#strings.isEmpty(title) ? #messages.msg('page.douban.title') : title},
+        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
+        seoImage=${site.logo ?: ''},
+        seoType='website',
+        seoUrl=''"
+    >
+      <include src="partials/seo.html" />
+    </th:block>
   </template>
 
   <section class="page-hero">
     <span
       class="page-hero__glyph"
       aria-hidden="true"
-      th:text="${#strings.isEmpty(title) ? '豆' : #strings.substring(title, 0, 1)}"
+      th:text="${#strings.isEmpty(title) ? #messages.msg('douban.glyph') : #strings.substring(title, 0, 1)}"
       >豆</span
     >
     <div class="container">
-      <div class="page-hero__kicker">DOUBAN · 豆瓣</div>
-      <h1 class="page-hero__title" th:text="${#strings.isEmpty(title) ? '豆瓣记录' : title}">
+      <div class="page-hero__kicker" th:text="#{douban.kicker}">DOUBAN · 豆瓣</div>
+      <h1
+        class="page-hero__title"
+        th:text="${#strings.isEmpty(title) ? #messages.msg('page.douban.title') : title}"
+      >
         豆瓣记录
       </h1>
-      <p class="page-hero__sub">
+      <p class="page-hero__sub" th:text="#{douban.subtitle}">
         从豆瓣同步的电影、图书、音乐与游戏收藏。看过的、在看的、想看的，都按标记时间陈列在这里。
       </p>
     </div>
@@ -46,15 +61,23 @@
       genreParam=${currentGenre != null ? '&genre=' + #uris.escapeQueryParam(currentGenre) : ''}"
   >
     <!-- 筛选：类型 / 状态 / 种类，均通过查询串驱动服务端重新取数 -->
-    <section class="douban-filter" th:if="${not #lists.isEmpty(types)}" aria-label="豆瓣筛选">
+    <section
+      class="douban-filter"
+      th:if="${not #lists.isEmpty(types)}"
+      th:aria-label="#{douban.filterAria}"
+      aria-label="豆瓣筛选"
+    >
       <div class="douban-filter__row">
-        <span class="douban-filter__label">类型 <small>TYPE</small></span>
-        <nav class="douban-filter__items" aria-label="作品类型">
+        <span class="douban-filter__label"
+          ><span th:text="#{douban.filterType}">类型</span> <small>TYPE</small></span
+        >
+        <nav class="douban-filter__items" th:aria-label="#{douban.typeAria}" aria-label="作品类型">
           <a
             class="douban-chip"
             th:classappend="${currentType == null} ? 'is-active' : ''"
             th:href="@{${'/douban?status=' + currentStatus}}"
             th:attr="aria-current=${currentType == null} ? 'page' : null"
+            th:text="#{douban.filterAll}"
             >全部</a
           >
           <a
@@ -71,13 +94,21 @@
       </div>
 
       <div class="douban-filter__row">
-        <span class="douban-filter__label">状态 <small>STATUS</small></span>
-        <div class="douban-filter__items" role="group" aria-label="收藏状态">
+        <span class="douban-filter__label"
+          ><span th:text="#{douban.filterStatus}">状态</span> <small>STATUS</small></span
+        >
+        <div
+          class="douban-filter__items"
+          role="group"
+          th:aria-label="#{douban.statusAria}"
+          aria-label="收藏状态"
+        >
           <a
             class="douban-chip"
             th:classappend="${currentStatus == 'mark'} ? 'is-active' : ''"
             th:href="@{${'/douban?status=mark' + typeParam}}"
             th:attr="aria-current=${currentStatus == 'mark'} ? 'page' : null"
+            th:text="#{douban.statusWant}"
             >想看</a
           >
           <a
@@ -85,6 +116,7 @@
             th:classappend="${currentStatus == 'doing'} ? 'is-active' : ''"
             th:href="@{${'/douban?status=doing' + typeParam}}"
             th:attr="aria-current=${currentStatus == 'doing'} ? 'page' : null"
+            th:text="#{douban.statusDoing}"
             >在看</a
           >
           <a
@@ -92,19 +124,28 @@
             th:classappend="${currentStatus == 'done'} ? 'is-active' : ''"
             th:href="@{${'/douban?status=done' + typeParam}}"
             th:attr="aria-current=${currentStatus == 'done'} ? 'page' : null"
+            th:text="#{douban.statusDone}"
             >看过</a
           >
         </div>
       </div>
 
       <div class="douban-filter__row" th:if="${not #lists.isEmpty(genres)}">
-        <span class="douban-filter__label">种类 <small>GENRE</small></span>
-        <div class="douban-filter__items" role="group" aria-label="作品种类">
+        <span class="douban-filter__label"
+          ><span th:text="#{douban.filterGenre}">种类</span> <small>GENRE</small></span
+        >
+        <div
+          class="douban-filter__items"
+          role="group"
+          th:aria-label="#{douban.genreAria}"
+          aria-label="作品种类"
+        >
           <a
             class="douban-chip"
             th:classappend="${currentGenre == null} ? 'is-active' : ''"
             th:href="@{${'/douban?status=' + currentStatus + typeParam}}"
             th:attr="aria-current=${currentGenre == null} ? 'page' : null"
+            th:text="#{douban.filterAll}"
             >全部</a
           >
           <a
@@ -122,10 +163,12 @@
     </section>
 
     <div class="link-stats">
-      <span><b th:text="${douban.total}">0</b> 条记录</span>
+      <span
+        ><b th:text="${douban.total}">0</b> <span th:text="#{douban.countUnit}">条记录</span></span
+      >
       <th:block th:if="${douban.totalPages > 1}">
         <i></i>
-        <span th:text="|第 ${douban.page} / ${douban.totalPages} 页|">第 1 页</span>
+        <span th:text="#{douban.pageInfo(${douban.page}, ${douban.totalPages})}">第 1 页</span>
       </th:block>
     </div>
 
@@ -135,8 +178,8 @@
           class="douban-card reveal"
           th:each="item : ${douban.items}"
           th:with="
-            typeName=${item.type == 'movie' ? '电影' : (item.type == 'book' ? '图书' : (item.type == 'music' ? '音乐' : (item.type == 'game' ? '游戏' : (item.type == 'drama' ? '舞台剧' : item.type))))},
-            statusName=${item.favesStatus == 'mark' ? '想看' : (item.favesStatus == 'doing' ? '在看' : null)},
+            typeName=${item.type == 'movie' ? #messages.msg('douban.typeMovie') : (item.type == 'book' ? #messages.msg('douban.typeBook') : (item.type == 'music' ? #messages.msg('douban.typeMusic') : (item.type == 'game' ? #messages.msg('douban.typeGame') : (item.type == 'drama' ? #messages.msg('douban.typeDrama') : item.type))))},
+            statusName=${item.favesStatus == 'mark' ? #messages.msg('douban.statusWant') : (item.favesStatus == 'doing' ? #messages.msg('douban.statusDoing') : null)},
             showScore=${not #strings.isEmpty(item.score) and item.score != '0'},
             showMine=${not #strings.isEmpty(item.favesScore)}"
         >
@@ -206,9 +249,9 @@
       </div>
 
       <div class="ff-empty" th:if="${#lists.isEmpty(douban.items)}">
-        <b>暂无记录</b>
+        <b th:text="#{douban.emptyTitle}">暂无记录</b>
         <span
-          th:text="${currentGenre != null or currentType != null ? '当前筛选下还没有记录，换个类型或种类看看。' : '插件还没有同步到豆瓣数据，请先在后台完成同步。'}"
+          th:text="${currentGenre != null or currentType != null ? #messages.msg('douban.emptyFiltered') : #messages.msg('douban.emptyNoData')}"
         >
           插件还没有同步到豆瓣数据，请先在后台完成同步。
         </span>
@@ -216,6 +259,7 @@
           class="douban-empty__reset"
           th:if="${currentGenre != null or currentType != null}"
           th:href="@{/douban}"
+          th:text="#{douban.reset}"
           >查看全部记录</a
         >
       </div>
@@ -229,6 +273,7 @@
           current=${douban.page},
           windowStart=${douban.totalPages <= 5 ? 1 : (douban.page <= 3 ? 1 : (douban.page >= douban.totalPages - 2 ? douban.totalPages - 4 : douban.page - 1))},
           windowEnd=${douban.totalPages <= 5 ? douban.totalPages : (douban.page <= 3 ? 5 : (douban.page >= douban.totalPages - 2 ? douban.totalPages : douban.page + 1))}"
+        th:aria-label="#{douban.pageNav}"
         aria-label="分页导航"
       >
         <ul class="pagination">
@@ -239,6 +284,8 @@
               rel="first"
               title="首页"
               aria-label="首页"
+              th:title="#{douban.pageFirst}"
+              th:aria-label="#{douban.pageFirst}"
               >«</a
             >
             <span th:unless="${current > 1}" aria-hidden="true">«</span>
@@ -250,6 +297,8 @@
               rel="prev"
               title="上一页"
               aria-label="上一页"
+              th:title="#{douban.pagePrev}"
+              th:aria-label="#{douban.pagePrev}"
               >←</a
             >
             <span th:unless="${douban.hasPrevious()}" aria-hidden="true">←</span>
@@ -258,8 +307,8 @@
           <li th:if="${windowStart > 1}">
             <a
               th:href="@{${'/douban?status=' + currentStatus + typeParam + genreParam}}"
-              th:title="'第 1 页'"
-              th:aria-label="'第 1 页'"
+              th:title="#{douban.pageNumber(1)}"
+              th:aria-label="#{douban.pageNumber(1)}"
               >1</a
             >
           </li>
@@ -273,8 +322,8 @@
             <a
               th:unless="${n == current}"
               th:href="@{${'/douban/page/' + n + '?status=' + currentStatus + typeParam + genreParam}}"
-              th:title="${'第 ' + n + ' 页'}"
-              th:aria-label="${'第 ' + n + ' 页'}"
+              th:title="#{douban.pageNumber(${n})}"
+              th:aria-label="#{douban.pageNumber(${n})}"
               th:text="${n}"
             ></a>
           </li>
@@ -283,8 +332,8 @@
           <li th:if="${windowEnd < total}">
             <a
               th:href="@{${'/douban/page/' + total + '?status=' + currentStatus + typeParam + genreParam}}"
-              th:title="${'第 ' + total + ' 页'}"
-              th:aria-label="${'第 ' + total + ' 页'}"
+              th:title="#{douban.pageNumber(${total})}"
+              th:aria-label="#{douban.pageNumber(${total})}"
               th:text="${total}"
             ></a>
           </li>
@@ -296,6 +345,8 @@
               rel="next"
               title="下一页"
               aria-label="下一页"
+              th:title="#{douban.pageNext}"
+              th:aria-label="#{douban.pageNext}"
               >→</a
             >
             <span th:unless="${douban.hasNext()}" aria-hidden="true">→</span>
@@ -307,6 +358,8 @@
               rel="last"
               title="末页"
               aria-label="末页"
+              th:title="#{douban.pageLast}"
+              th:aria-label="#{douban.pageLast}"
               >»</a
             >
             <span th:unless="${current < total}" aria-hidden="true">»</span>

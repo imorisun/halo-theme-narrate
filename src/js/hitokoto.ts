@@ -1,3 +1,4 @@
+import { getMessage } from "./i18n";
 import { showToast } from "./toast";
 import { prefersReducedMotion, qs, qsa, readStoredList, writeStoredList } from "./utils";
 
@@ -51,7 +52,9 @@ function likeHref(name: string): string {
 }
 
 function shareHref(name: string): string {
-  return `${window.location.origin}/hitokoto?sentence=${encodeURIComponent(name)}`;
+  // 优先使用模板注入的本地化路径，多语言站点分享链接保留当前语言前缀
+  const path = document.documentElement.dataset.hitokotoUrl || "/hitokoto";
+  return `${window.location.origin}${path}?sentence=${encodeURIComponent(name)}`;
 }
 
 /** 来源字段可能已自带书名号（如《雪中悍刀行》），统一避免重复包裹 */
@@ -71,7 +74,7 @@ function buildLikeButton(sentence: ApiSentence, className: string): HTMLAnchorEl
   link.href = likeHref(name);
   link.setAttribute("role", "button");
   link.setAttribute("aria-pressed", "false");
-  link.setAttribute("aria-label", "点赞");
+  link.setAttribute("aria-label", getMessage("hitoLike"));
   link.innerHTML = HEART_ICON;
 
   const count = document.createElement("span");
@@ -97,7 +100,7 @@ function buildStage(sentence: ApiSentence, shareView: boolean): HTMLElement {
   if (shareView) {
     const flag = document.createElement("span");
     flag.className = "hito-stage__flag";
-    flag.textContent = "分享的句子";
+    flag.textContent = getMessage("hitoSharedSentence");
     figure.appendChild(flag);
   }
 
@@ -113,7 +116,7 @@ function buildStage(sentence: ApiSentence, shareView: boolean): HTMLElement {
   const author = document.createElement("span");
   author.className = "hito-stage__author";
   author.dataset.hitoAuthor = "";
-  author.textContent = (sentence.author ?? "").trim() || "佚名";
+  author.textContent = (sentence.author ?? "").trim() || getMessage("hitoAnonymous");
   meta.appendChild(author);
 
   const source = formatSource(sentence.source);
@@ -148,7 +151,7 @@ function buildStage(sentence: ApiSentence, shareView: boolean): HTMLElement {
     refresh.className = "hito-act";
     refresh.dataset.hitoRefresh = "";
     refresh.innerHTML = REFRESH_ICON;
-    refresh.appendChild(document.createTextNode("换一句"));
+    refresh.appendChild(document.createTextNode(getMessage("hitoRefresh")));
     actions.appendChild(refresh);
   }
 
@@ -161,7 +164,7 @@ function buildStage(sentence: ApiSentence, shareView: boolean): HTMLElement {
   copy.href = shareHref(sentence.name ?? "");
   copy.setAttribute("role", "button");
   copy.innerHTML = COPY_ICON;
-  copy.appendChild(document.createTextNode("分享"));
+  copy.appendChild(document.createTextNode(getMessage("hitoShare")));
   actions.appendChild(copy);
 
   figure.appendChild(actions);
@@ -186,7 +189,7 @@ function buildCard(sentence: ApiSentence): HTMLElement {
   meta.className = "hito-card__meta";
 
   const author = document.createElement("span");
-  author.textContent = (sentence.author ?? "").trim() || "佚名";
+  author.textContent = (sentence.author ?? "").trim() || getMessage("hitoAnonymous");
   meta.appendChild(author);
 
   const source = formatSource(sentence.source);
@@ -205,7 +208,7 @@ function buildCard(sentence: ApiSentence): HTMLElement {
     jump.href = sentence.jumpUrl;
     jump.target = "_blank";
     jump.rel = "noopener noreferrer";
-    jump.textContent = "阅读原文 →";
+    jump.textContent = getMessage("hitoReadOriginal");
     card.appendChild(jump);
   }
   return card;
@@ -215,9 +218,9 @@ function buildEmpty(): HTMLElement {
   const empty = document.createElement("div");
   empty.className = "ff-empty";
   const title = document.createElement("b");
-  title.textContent = "这个分类下还没有句子";
+  title.textContent = getMessage("hitoEmptyTitle");
   const hint = document.createElement("span");
-  hint.textContent = "换个分类看看，或到后台「工具 → 轻言管理」添加句子。";
+  hint.textContent = getMessage("hitoEmptyHint");
   empty.append(title, hint);
   return empty;
 }
@@ -301,7 +304,7 @@ async function refreshStage(root: HTMLElement) {
   try {
     const sentences = await fetchRandom(1, root.dataset.category || null);
     if (!sentences.length) {
-      showToast("这个分类下还没有句子");
+      showToast(getMessage("hitoEmptyTitle"));
       return;
     }
     const next = buildStage(sentences[0], false);
@@ -309,7 +312,7 @@ async function refreshStage(root: HTMLElement) {
     stage.replaceWith(next);
     syncLikes(root);
   } catch {
-    showToast("换句失败，请稍后重试");
+    showToast(getMessage("hitoRefreshFailed"));
   } finally {
     root.dataset.loading = "false";
   }
@@ -341,7 +344,7 @@ async function switchCategory(root: HTMLElement, wall: HTMLElement, chip: HTMLEl
     syncLikes(root);
   } catch {
     wall.replaceChildren(...previousNodes);
-    showToast("加载失败，请稍后重试");
+    showToast(getMessage("hitoLoadFailed"));
   } finally {
     wall.classList.remove("is-loading");
     wall.removeAttribute("aria-busy");
@@ -362,11 +365,11 @@ function resolveSentenceName(element: Element): string {
 async function likeSentence(root: HTMLElement, button: HTMLElement, name: string) {
   if (button.dataset.busy === "true") return;
   if (!name) {
-    showToast("句子信息缺失，请刷新页面后重试");
+    showToast(getMessage("hitoMissingName"));
     return;
   }
   if (readStoredList(LIKED_STORAGE).includes(name)) {
-    showToast("已经点过赞啦");
+    showToast(getMessage("hitoAlreadyLiked"));
     return;
   }
 
@@ -377,9 +380,9 @@ async function likeSentence(root: HTMLElement, button: HTMLElement, name: string
     writeStoredList(LIKED_STORAGE, [...readStoredList(LIKED_STORAGE), name]);
     syncLikes(root);
     bumpLikeCount(root, name);
-    showToast("谢谢你的喜欢");
+    showToast(getMessage("hitoThanks"));
   } catch {
-    showToast("点赞失败，请稍后重试");
+    showToast(getMessage("hitoLikeFailed"));
   } finally {
     button.dataset.busy = "false";
   }
@@ -415,7 +418,7 @@ async function copyShareLink(link: HTMLElement | null) {
     url = name ? shareHref(name) : window.location.href;
   }
   const copied = await copyText(url);
-  showToast(copied ? "分享链接已复制" : "复制失败，请手动复制地址栏链接");
+  showToast(getMessage(copied ? "hitoCopied" : "hitoCopyFailed"));
 }
 
 /* ---------------- 页面初始化 ---------------- */
