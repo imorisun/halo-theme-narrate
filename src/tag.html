@@ -1,16 +1,6 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${tag.spec.displayName} · ${site.title}|">标签 · Narrate</title>
-    <th:block
-      th:with="
-        seoTitle=${tag.spec.displayName},
-        seoDescription=${tag.spec.description ?: site.seo?.description ?: ''},
-        seoImage=${tag.spec.cover ?: site.logo ?: ''},
-        seoType='website',
-        seoUrl=${posts.page == 1 ? site.url + tag.status.permalink : ''}"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <section class="cat-hero">

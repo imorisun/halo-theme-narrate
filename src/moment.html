@@ -8,16 +8,6 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|#{page.moments.title} · ${site.title}|">瞬间 · Narrate</title>
-    <th:block
-      th:with="
-        seoTitle=#{page.moments.title},
-        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
-        seoImage=${site.logo ?: ''},
-        seoType='website',
-        seoUrl=''"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <div class="page-wrap container">
@@ -187,7 +177,14 @@
     </article>
 
     <!-- 评论：由 Halo 评论组件渲染，关闭站点评论时隐藏 -->
-    <section class="comments moment-comments" id="moment-comments" th:if="${haloCommentEnabled}">
+    <section
+      class="comments moment-comments"
+      id="moment-comments"
+      th:if="${haloCommentEnabled}"
+      data-comment-group="moment.halo.run"
+      data-comment-kind="Moment"
+      th:attr="data-comment-name=${moment.metadata.name}"
+    >
       <div class="comments__head">
         <div class="comments__head-text">
           <span class="comments__no">Ⅲ</span>

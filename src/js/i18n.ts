@@ -41,6 +41,10 @@ export interface NarrateMessages {
   momentAlreadyLiked: string;
   momentLikeFailed: string;
   momentCommentLoadFailed: string;
+  activityCalendarSummary: string;
+  activityCalendarEmpty: string;
+  activityAnonymous: string;
+  activityMomentsLabel: string;
 }
 
 declare global {
@@ -93,6 +97,10 @@ const fallbackMessages: NarrateMessages = {
   momentAlreadyLiked: "已经点过赞啦",
   momentLikeFailed: "点赞失败，请稍后重试",
   momentCommentLoadFailed: "评论组件加载失败，请稍后重试。",
+  activityCalendarSummary: "当月发布 {0} 篇",
+  activityCalendarEmpty: "当月暂无发布",
+  activityAnonymous: "匿名访客",
+  activityMomentsLabel: "瞬间",
 };
 
 /** 读取由 Halo i18n 注入到页面的界面文案 */

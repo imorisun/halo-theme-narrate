@@ -1,3 +1,4 @@
+import { recordPostVisit } from "./activity";
 import { initReadTime, initRelativeTimes, initToc } from "./content";
 import { initHitokoto } from "./hitokoto";
 import { initProgressiveImages } from "./images";
@@ -40,6 +41,7 @@ export function initPage(replayScripts = false) {
   initMomentSummary();
   initMomentTagLinks();
   initMomentComments();
+  recordPostVisit();
 }
 
 /** 入场动画结束后再触发滚动浮现，避免与页面过渡叠加 */

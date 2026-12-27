@@ -99,20 +99,6 @@ spec:
           help: 点击协议名称时跳转的地址。
           value: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
-    - group: seo
-      label: SEO 与分享
-      formSchema:
-        - $formkit: switch
-          name: enable_metadata
-          label: 输出 canonical 与社交分享标签
-          help: 在页面头部输出 canonical、Open Graph 与 Twitter Card 标签；若同时启用多语言插件或 SEO 插件并已提供同类标签，建议关闭以避免重复。
-          value: true
-        - $formkit: switch
-          name: enable_structured_data
-          label: 输出文章结构化数据
-          help: 在文章页输出 BlogPosting JSON-LD 结构化数据；若已有插件提供结构化数据，建议关闭。
-          value: true
-
     - group: links
       label: 页脚与备案
       formSchema:

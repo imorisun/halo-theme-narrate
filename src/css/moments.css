@@ -379,7 +379,7 @@
   font-weight: 600;
   line-height: inherit;
 }
-.mcard__text :where(ul, ol, blockquote, pre) {
+.mcard__text :where(ul, ol, blockquote) {
   margin: 0;
 }
 .mcard__media {

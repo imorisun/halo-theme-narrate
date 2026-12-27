@@ -1,4 +1,5 @@
 import "../css/style.css";
+import { initActivity } from "./activity";
 import { initHoverCover } from "./hover-cover";
 import { initImageLightbox } from "./lightbox";
 import { initScrollUi } from "./motion";
@@ -12,6 +13,7 @@ import { initThemeToggle } from "./theme";
 function boot() {
   initThemeToggle();
   initSearch();
+  initActivity();
   initNavigation();
   initScrollUi();
   initImageLightbox();

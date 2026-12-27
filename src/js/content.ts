@@ -2,7 +2,7 @@ import { formatMessage, getMessage } from "./i18n";
 import { prefersReducedMotion, qs, qsa, registerPageCleanup } from "./utils";
 
 /* ---------------- 相对时间 ---------------- */
-function relativeTime(value: string): string {
+export function relativeTime(value: string): string {
   const timestamp = new Date(value).getTime();
   if (Number.isNaN(timestamp)) return "";
   const diff = Date.now() - timestamp;

@@ -27,8 +27,6 @@
   --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04);
   --shadow: 0 2px 8px rgba(20, 20, 20, 0.05), 0 12px 32px rgba(20, 20, 20, 0.04);
   --shadow-lg: 0 8px 28px rgba(20, 20, 20, 0.1);
-  --code-bg: #f6f5f3;
-  --code-border: #ecebe7;
   --overlay: rgba(28, 28, 30, 0.42);
   --selection-bg: rgba(176, 79, 73, 0.16);
   --edge-highlight: rgba(255, 255, 255, 0.55);
@@ -91,8 +89,6 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --code-bg: #1e1f24;
-  --code-border: #2a2c32;
   --overlay: rgba(0, 0, 0, 0.6);
   --selection-bg: rgba(217, 138, 132, 0.26);
   --edge-highlight: rgba(255, 255, 255, 0.045);
@@ -718,7 +714,8 @@ li.is-open > .menu-expand svg {
 @media (prefers-reduced-motion: reduce) {
   .lang-switch__btn,
   .lang-switch__chevron,
-  .lang-switch__menu a {
+  .lang-switch__menu a,
+  .nav-toggle__needle {
     transition: none;
   }
   .lang-switch[open] .lang-switch__menu {
@@ -737,6 +734,26 @@ html[data-theme="dark"] .i-moon {
 
 .nav-toggle {
   display: none;
+}
+/* 移动端菜单按钮：线描导航罗盘，笔触与明暗、全站动态等 1.8 描边图标一致；
+   悬停时指针轻转，展开时指针转向并配合强调色底标示当前状态 */
+.nav-toggle__needle {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.nav-toggle:hover {
+  color: var(--accent);
+}
+.nav-toggle:hover .nav-toggle__needle {
+  transform: rotate(45deg);
+}
+.nav-toggle[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.nav-toggle[aria-expanded="true"] .nav-toggle__needle {
+  transform: rotate(90deg);
 }
 
 /* 搜索界面由 plugin-search-widget 插件提供，主题不再内置弹窗样式 */
@@ -767,8 +784,7 @@ html[data-theme="dark"] .i-moon {
     .post-nav__item,
     .post-copyright,
     .stat-cell,
-    .moment,
-    .post-content pre
+    .moment
   ) {
   background-image: linear-gradient(180deg, var(--edge-highlight), transparent 96px);
 }
@@ -820,7 +836,7 @@ html[data-theme="dark"] .i-moon {
 [data-theme="dark"] .cat-row:hover .cat-row__thumb img {
   filter: saturate(0.88) brightness(0.92);
 }
-/* 窄屏下操作区可能包含搜索、语言、主题、菜单四个按钮，收紧尺寸避免挤压品牌名 */
+/* 窄屏下操作区可能有动态、语言、主题、菜单四个按钮，收紧尺寸避免挤压品牌名 */
 @media (max-width: 400px) {
   /* 提高一级选择器权重，避免被后引入的 photos.css 中移动端 padding 覆盖 */
   .site-header .site-header__inner {
@@ -836,5 +852,33 @@ html[data-theme="dark"] .i-moon {
   }
   .brand__name small {
     display: none;
+  }
+}
+/* 超窄屏（如 320px）进一步收紧页头，保证五个按钮与品牌名同处一行 */
+@media (max-width: 360px) {
+  .site-header .site-header__inner {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .header-actions .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .header-actions .lang-switch__btn {
+    width: 32px;
+    height: 32px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand__logo {
+    width: 26px;
+    height: 26px;
+  }
+  .brand__name {
+    font-size: 18px;
   }
 }

@@ -264,37 +264,6 @@
 .post-content li {
   margin: 0.4em 0;
 }
-.post-content code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  padding: 0.15em 0.4em;
-  background: var(--code-bg);
-  border: 1px solid var(--code-border);
-  border-radius: var(--radius-xs);
-  color: var(--accent);
-}
-/* 行内代码中的长串（URL / 哈希）允许断行；代码块保持横向滚动不折断 */
-.post-content :not(pre) > code {
-  overflow-wrap: anywhere;
-}
-.post-content pre {
-  margin: 1.6em 0;
-  border: 1px solid var(--code-border);
-  border-radius: var(--radius-md);
-  background: var(--code-bg);
-  overflow: auto;
-  max-width: 100%;
-  box-shadow: var(--shadow-sm);
-}
-.post-content pre code {
-  padding: 18px 20px;
-  display: block;
-  background: none;
-  border: none;
-  color: inherit;
-  font-size: 14px;
-  line-height: 1.7;
-}
 /* 表格在窄屏转为可横向滚动的块，避免列宽 min-content 撑破文章容器 */
 .post-content table {
   display: block;

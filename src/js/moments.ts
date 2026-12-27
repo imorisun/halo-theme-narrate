@@ -265,6 +265,9 @@ export function initMomentComments(root: ParentNode = document) {
     if (!name) return;
 
     button.addEventListener("click", () => {
+      dialog.dataset.commentName = name;
+      dialog.dataset.commentGroup = COMMENT_GROUP;
+      dialog.dataset.commentKind = COMMENT_KIND;
       dialog.showModal();
       void mountMomentComment(body, name);
     });

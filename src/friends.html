@@ -1,16 +1,6 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|#{page.friends.title} · ${site.title}|">朋友圈 · Narrate</title>
-    <th:block
-      th:with="
-        seoTitle=#{page.friends.title},
-        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
-        seoImage=${site.logo ?: ''},
-        seoType='website',
-        seoUrl=''"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <section class="page-hero">

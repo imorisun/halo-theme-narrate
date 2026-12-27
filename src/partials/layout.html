@@ -110,6 +110,10 @@
         momentLikeFailed: /*[[#{js.momentLikeFailed}]]*/ "点赞失败，请稍后重试",
         momentCommentLoadFailed:
           /*[[#{js.momentCommentLoadFailed}]]*/ "评论组件加载失败，请稍后重试。",
+        activityCalendarSummary: /*[[#{js.activityCalendarSummary}]]*/ "当月发布 {0} 篇",
+        activityCalendarEmpty: /*[[#{js.activityCalendarEmpty}]]*/ "当月暂无发布",
+        activityAnonymous: /*[[#{activity.anonymous}]]*/ "匿名访客",
+        activityMomentsLabel: /*[[#{activity.moments}]]*/ "瞬间",
       };
     </script>
     <script type="module" src="./js/main.ts"></script>
@@ -265,22 +269,26 @@
             </details>
           </th:block>
           <button
-            th:if="${pluginFinder.available('PluginSearchWidget')}"
-            class="icon-btn"
-            id="searchBtn"
+            class="icon-btn nav-toggle"
+            id="navToggle"
             type="button"
-            th:aria-label="#{nav.search}"
-            th:title="#{nav.searchTitle}"
+            th:aria-label="#{nav.menu}"
+            aria-expanded="false"
+            aria-controls="nav"
           >
+            <!-- 菜单图标为线描导航罗盘：呼应 thyuu.com 的罗盘符号，改用与搜索、明暗图标一致的 1.8 细描边 -->
             <svg
+              class="nav-toggle__icon"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
+              <circle cx="12" cy="12" r="8.4" />
+              <path class="nav-toggle__needle" d="M15.9 8.1 13.9 13.9 8.1 15.9 10.1 10.1Z" />
             </svg>
           </button>
           <button
@@ -315,23 +323,56 @@
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
             </svg>
           </button>
+          <!-- 全站动态面板入口：置于页头最右侧（右上角）；保留 thyuu.com 的长条 + 圆点 + 短条构图，改为与主题一致的 1.8 细描边 -->
           <button
-            class="icon-btn nav-toggle"
-            id="navToggle"
+            class="icon-btn activity-toggle"
+            id="activityBtn"
             type="button"
-            th:aria-label="#{nav.menu}"
+            aria-haspopup="dialog"
+            aria-controls="activityPanel"
             aria-expanded="false"
-            aria-controls="nav"
+            th:aria-label="#{nav.activity}"
+            th:title="#{nav.activity}"
           >
             <svg
+              class="activity-toggle__icon"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <path d="M4 7h16M4 12h16M4 17h16" />
+              <g class="activity-toggle__mark">
+                <path class="activity-toggle__mark-top" d="M4 6h16" />
+                <path class="activity-toggle__mark-dot" d="M4.2 18h.01" stroke-width="2.2" />
+                <path class="activity-toggle__mark-short" d="M12 18h8" />
+              </g>
+              <g class="activity-toggle__cross">
+                <path pathLength="100" d="M6.2 6.2 17.8 17.8" />
+                <path pathLength="100" d="M17.8 6.2 6.2 17.8" />
+              </g>
             </svg>
+            <!-- 已登录用户或发表过评论的访客：用头像替换线描图标 -->
+            <span class="activity-toggle__avatar" data-activity-avatar hidden>
+              <img
+                class="activity-toggle__avatar-img"
+                data-activity-avatar-img
+                alt=""
+                width="24"
+                height="24"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                hidden
+              />
+              <span
+                class="activity-toggle__avatar-fallback"
+                data-activity-avatar-fallback
+                aria-hidden="true"
+                hidden
+              ></span>
+            </span>
           </button>
         </div>
       </div>
@@ -553,6 +594,612 @@
         </li>
       </ul>
     </th:block>
+
+    <!--
+      全站动态面板：点击页头入口后展开，汇总最近评论、最新文章、瞬间、发布日历、标签与站点统计；
+      「我的互动」仅读取浏览器本地保存的浏览记录，不会上传到服务端。
+      评论汇总查询使用 commentFinder.list({...})，未开启评论或暂无评论时自动隐藏该卡片。
+    -->
+    <dialog
+      class="activity-dialog"
+      id="activityPanel"
+      aria-labelledby="activityTitle"
+      th:with="
+        activityPosts=${postFinder.list({page: 1, size: 50, sort: {'spec.publishTime,desc'}})},
+        activityTags=${tagFinder.listAll()},
+        activityStats=${siteStatsFinder.getStats()},
+        activityComments=${haloCommentEnabled ? commentFinder.list({page: 1, size: 6, sort: {'spec.creationTime,desc'}}) : null},
+        activityMoments=${pluginFinder.available('PluginMoments') ? momentFinder.list(1, 4) : null},
+        activityHasLinks=${pluginFinder.available('PluginLinks')},
+        activityLinkCount=${pluginFinder.available('PluginLinks') ? linkFinder.count() : 0}
+      "
+    >
+      <div class="activity-panel__top">
+        <div class="activity-panel__intro">
+          <p class="activity-panel__kicker">
+            <span class="activity-panel__pulse" aria-hidden="true"></span>
+            <span>ACTIVITY</span>
+            <i aria-hidden="true"></i>
+            <span th:text="#{activity.tabAll}">全站动态</span>
+          </p>
+          <h2 class="activity-panel__title" id="activityTitle">
+            <a
+              class="activity-panel__title-link"
+              th:href="@{/console}"
+              th:title="#{activity.openConsole}"
+            >
+              <span class="activity-panel__welcome" th:text="#{activity.welcomePrefix}"
+                >欢迎来到</span
+              >
+              <em th:text="${site.title}">Narrate</em
+              ><span class="activity-panel__welcome" th:text="#{activity.welcomeSuffix}"
+                >，为您导读全站动态</span
+              >
+              <svg
+                class="activity-panel__title-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M9 7h8v8" />
+              </svg>
+            </a>
+          </h2>
+        </div>
+        <button
+          th:if="${pluginFinder.available('PluginSearchWidget')}"
+          class="activity-search"
+          type="button"
+          data-activity-search
+          th:aria-label="#{nav.searchTitle}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span th:text="#{activity.searchPlaceholder}">搜索文章、瞬间与页面…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button
+          class="activity-panel__close"
+          type="button"
+          data-activity-close
+          th:aria-label="#{activity.close}"
+          th:title="#{activity.close}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="activity-panel__body" data-activity-body>
+        <div
+          class="activity-pane"
+          id="activityPaneAll"
+          role="tabpanel"
+          aria-labelledby="activityTabAll"
+        >
+          <div class="activity-grid">
+            <!-- 最近评论（开启评论且存在评论时显示） -->
+            <section
+              class="activity-card activity-card--comments"
+              th:if="${activityComments != null and not #lists.isEmpty(activityComments.items)}"
+            >
+              <header class="activity-card__head">
+                <h3 class="activity-card__title" th:text="#{activity.comments}">最近评论</h3>
+                <span class="activity-card__en" aria-hidden="true">COMMENTS</span>
+              </header>
+              <ul class="activity-comments">
+                <li
+                  th:each="comment : ${activityComments.items}"
+                  th:with="commentName=${comment.owner?.displayName ?: comment.spec.owner?.displayName ?: #messages.msg('activity.anonymous')}, commentTime=${comment.spec.creationTime ?: comment.metadata.creationTimestamp}, commentHash=${comment.spec.owner?.annotations != null ? (comment.spec.owner.annotations['email-hash'] ?: '') : ''}"
+                >
+                  <!-- data-avatar-* 供脚本按评论组件头像策略（gravatar / 自定义头像服务）补齐访客头像 -->
+                  <a
+                    class="activity-comment"
+                    th:href="${comment.permalink}"
+                    th:attr="data-avatar=${comment.owner?.avatar ?: ''},data-avatar-kind=${comment.owner?.kind ?: ''},data-avatar-hash=${commentHash}"
+                  >
+                    <img
+                      class="activity-comment__avatar"
+                      th:if="${not #strings.isEmpty(comment.owner?.avatar)}"
+                      th:src="${comment.owner.avatar}"
+                      referrerpolicy="no-referrer"
+                      alt=""
+                      width="32"
+                      height="32"
+                      decoding="async"
+                    />
+                    <span
+                      class="activity-comment__avatar activity-comment__avatar--fallback"
+                      th:unless="${not #strings.isEmpty(comment.owner?.avatar)}"
+                      aria-hidden="true"
+                      th:text="${#strings.substring(commentName, 0, 1)}"
+                      >访</span
+                    >
+                    <span class="activity-comment__body">
+                      <span class="activity-comment__meta">
+                        <b class="activity-comment__name" th:text="${commentName}">访客</b>
+                        <time
+                          class="activity-comment__time"
+                          th:datetime="${commentTime}"
+                          th:text="${#temporals.format(commentTime, 'yyyy.MM.dd')}"
+                          data-relative
+                          >2026.12.01</time
+                        >
+                      </span>
+                      <span class="activity-comment__text" th:text="${comment.spec.raw}"
+                        >评论内容</span
+                      >
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </section>
+
+            <!-- 最近发布 -->
+            <section
+              class="activity-card activity-card--posts"
+              th:if="${not #lists.isEmpty(activityPosts.items)}"
+            >
+              <header class="activity-card__head">
+                <h3 class="activity-card__title" th:text="#{activity.posts}">最近发布</h3>
+                <span class="activity-card__en" aria-hidden="true">LATEST</span>
+                <a class="activity-card__more" th:href="@{${site.routes.archivesUri}}">
+                  <span th:text="#{nav.archives}">归档</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </header>
+              <ul class="activity-feed activity-feed--timeline">
+                <li th:each="post, postStat : ${activityPosts.items}" th:if="${postStat.index < 7}">
+                  <a
+                    class="activity-post"
+                    th:href="@{${post.status.permalink}}"
+                    th:title="${post.spec.title}"
+                  >
+                    <time
+                      th:datetime="${post.spec.publishTime}"
+                      th:text="${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}"
+                      >2026.12.01</time
+                    >
+                    <span class="activity-post__title" th:text="${post.spec.title}">文章标题</span>
+                  </a>
+                </li>
+              </ul>
+            </section>
+
+            <!-- 最近瞬间（需安装并启用瞬间插件） -->
+            <section
+              class="activity-card activity-card--moments"
+              th:if="${activityMoments != null and not #lists.isEmpty(activityMoments.items)}"
+            >
+              <header class="activity-card__head">
+                <h3 class="activity-card__title" th:text="#{activity.moments}">瞬间</h3>
+                <span class="activity-card__en" aria-hidden="true">MOMENTS</span>
+                <a class="activity-card__more" th:href="@{/moments}">
+                  <span th:text="#{home.viewAll}">查看全部</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </header>
+              <ul class="activity-feed activity-feed--moments">
+                <li
+                  th:each="moment : ${activityMoments.items}"
+                  th:with="momentContent=${moment.spec.content}"
+                >
+                  <!-- 外层用 div：瞬间正文由插件渲染，可能包含链接，避免与整行链接嵌套 -->
+                  <div class="activity-moment">
+                    <a
+                      class="activity-moment__link"
+                      th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+                    >
+                      <span class="sr-only" th:text="#{activity.momentOpen}">查看瞬间</span>
+                    </a>
+                    <span
+                      class="activity-moment__thumb"
+                      th:if="${not #lists.isEmpty(momentContent.medium) and momentContent.medium[0].type.name == 'PHOTO'}"
+                    >
+                      <img
+                        th:src="${momentContent.medium[0].url}"
+                        alt=""
+                        width="52"
+                        height="52"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <em
+                        class="activity-moment__count"
+                        th:if="${#lists.size(momentContent.medium) > 1}"
+                        th:text="|+${#lists.size(momentContent.medium) - 1}|"
+                        >+1</em
+                      >
+                    </span>
+                    <!-- 无图片瞬间统一使用图片占位图标 -->
+                    <span
+                      class="activity-moment__mark"
+                      th:if="${#lists.isEmpty(momentContent.medium) or momentContent.medium[0].type.name != 'PHOTO'}"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                        <circle cx="9" cy="10" r="1.5" />
+                        <path d="m4.5 17 4.8-4.2 3.4 2.9 2.8-2.4 4 3.7" />
+                      </svg>
+                    </span>
+                    <span class="activity-moment__body">
+                      <span class="activity-moment__meta">
+                        <time
+                          class="activity-moment__time"
+                          th:datetime="${moment.spec.releaseTime ?: moment.metadata.creationTimestamp}"
+                          th:text="${#temporals.format(moment.spec.releaseTime ?: moment.metadata.creationTimestamp, 'yyyy.MM.dd')}"
+                          data-relative
+                          >2026.12.01</time
+                        >
+                        <span
+                          class="activity-moment__tags"
+                          th:if="${moment.spec.tags != null and not #lists.isEmpty(moment.spec.tags)}"
+                        >
+                          <span
+                            class="activity-moment__tag"
+                            th:each="tag, tagStat : ${moment.spec.tags}"
+                            th:if="${tagStat.index < 2}"
+                            th:text="|#${tag}|"
+                            >#标签</span
+                          >
+                          <span
+                            class="activity-moment__tag activity-moment__tag--more"
+                            th:if="${#lists.size(moment.spec.tags) > 2}"
+                            th:text="|+${#lists.size(moment.spec.tags) - 2}|"
+                            >+1</span
+                          >
+                        </span>
+                      </span>
+                      <span
+                        class="activity-moment__text"
+                        th:if="${not #strings.isEmpty(momentContent.html)}"
+                        th:utext="${momentContent.html}"
+                      ></span>
+                      <span
+                        class="activity-moment__text activity-moment__text--media"
+                        th:if="${#strings.isEmpty(momentContent.html)}"
+                        th:text="#{activity.momentMedia}"
+                      >
+                        分享了一条图文瞬间
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <!-- 发布日历：脚本按文章发布日期标记并支持在有发布的月份间切换 -->
+            <section class="activity-card activity-card--calendar">
+              <header class="activity-card__head">
+                <h3 class="activity-card__title" th:text="#{activity.calendar}">发布日历</h3>
+                <span class="activity-card__en" aria-hidden="true">CALENDAR</span>
+                <a class="activity-card__more" th:href="@{${site.routes.archivesUri}}">
+                  <span th:text="#{nav.archives}">归档</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </header>
+              <div class="activity-cal" data-activity-cal>
+                <div class="activity-cal__bar">
+                  <span class="activity-cal__month" data-activity-cal-title></span>
+                  <div class="activity-cal__nav">
+                    <button
+                      type="button"
+                      data-activity-cal-prev
+                      th:aria-label="#{activity.prevMonth}"
+                      th:title="#{activity.prevMonth}"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m15 6-6 6 6 6" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      data-activity-cal-next
+                      th:aria-label="#{activity.nextMonth}"
+                      th:title="#{activity.nextMonth}"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 6 6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="activity-cal__grid" data-activity-cal-grid></div>
+                <p class="activity-cal__summary" data-activity-cal-summary></p>
+              </div>
+              <template data-activity-cal-marks>
+                <span
+                  th:each="post : ${activityPosts.items}"
+                  th:if="${post.spec.publishTime != null}"
+                  th:attr="data-date=${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')},data-url=@{${post.status.permalink}},data-title=${post.spec.title}"
+                ></span>
+              </template>
+            </section>
+
+            <!-- 标签 -->
+            <section
+              class="activity-card activity-card--tags"
+              th:if="${not #lists.isEmpty(activityTags)}"
+            >
+              <header class="activity-card__head">
+                <h3 class="activity-card__title" th:text="#{activity.tags}">标签</h3>
+                <span class="activity-card__en" aria-hidden="true">TAGS</span>
+                <a class="activity-card__more" th:href="@{/tags}">
+                  <span th:text="#{home.viewAll}">查看全部</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </header>
+              <div class="activity-tags">
+                <a
+                  th:each="tag, tagStat : ${activityTags}"
+                  th:if="${tagStat.index < 24}"
+                  class="activity-tag"
+                  th:href="@{${tag.status.permalink}}"
+                >
+                  <span th:text="${tag.spec.displayName}">标签</span>
+                  <em th:text="${tag.postCount ?: 0}">0</em>
+                </a>
+              </div>
+            </section>
+
+            <!-- 站点统计 -->
+            <div class="activity-stats">
+              <div class="activity-stat">
+                <b class="activity-stat__value" th:text="${activityStats.post ?: 0}">0</b>
+                <span class="activity-stat__label" th:text="#{activity.statPosts}">文章</span>
+              </div>
+              <div class="activity-stat">
+                <b class="activity-stat__value" th:text="${activityStats.comment ?: 0}">0</b>
+                <span class="activity-stat__label" th:text="#{activity.statComments}">评论</span>
+              </div>
+              <div class="activity-stat">
+                <b class="activity-stat__value" th:text="${activityStats.visit ?: 0}">0</b>
+                <span class="activity-stat__label" th:text="#{activity.statViews}">访问</span>
+              </div>
+              <div class="activity-stat" th:if="${activityHasLinks}">
+                <b class="activity-stat__value" th:text="${activityLinkCount ?: 0}">0</b>
+                <span class="activity-stat__label" th:text="#{activity.statFriends}">友链</span>
+              </div>
+              <th:block th:unless="${activityHasLinks}">
+                <div class="activity-stat" th:if="${activityMoments != null}">
+                  <b class="activity-stat__value" th:text="${activityMoments.total ?: 0}">0</b>
+                  <span class="activity-stat__label" th:text="#{activity.statMoments}">瞬间</span>
+                </div>
+                <div class="activity-stat" th:unless="${activityMoments != null}">
+                  <b class="activity-stat__value" th:text="${activityStats.category ?: 0}">0</b>
+                  <span class="activity-stat__label" th:text="#{activity.statCategories}"
+                    >分类</span
+                  >
+                </div>
+              </th:block>
+            </div>
+          </div>
+        </div>
+
+        <!-- 我的互动：评论与浏览记录仅保存在 localStorage，各自支持一键清除 -->
+        <div
+          class="activity-pane"
+          id="activityPaneMine"
+          role="tabpanel"
+          aria-labelledby="activityTabMine"
+          hidden
+        >
+          <div class="activity-mine">
+            <section class="activity-mine__card">
+              <div class="activity-mine__head">
+                <div>
+                  <h3 class="activity-mine__title" th:text="#{activity.myComments}">我的评论</h3>
+                  <p class="activity-mine__hint" th:text="#{activity.myCommentsHint}">
+                    发表评论后自动记录，只保存在当前浏览器。
+                  </p>
+                </div>
+              </div>
+              <div class="activity-history-wrap" aria-live="polite">
+                <ol class="activity-history" data-activity-my-comments hidden></ol>
+                <div class="activity-mine__empty" data-activity-my-comments-empty>
+                  <span class="activity-mine__empty-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                      />
+                      <circle cx="8.6" cy="11.7" r="0.95" fill="currentColor" stroke="none" />
+                      <circle cx="12.2" cy="11.7" r="0.95" fill="currentColor" stroke="none" />
+                      <circle cx="15.8" cy="11.7" r="0.95" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <b th:text="#{activity.myCommentsEmptyTitle}">还没有评论记录</b>
+                  <span th:text="#{activity.myCommentsEmptyHint}">
+                    在文章、页面或瞬间下评论后，会在这里留下记录。
+                  </span>
+                </div>
+              </div>
+            </section>
+            <section class="activity-mine__card">
+              <div class="activity-mine__head">
+                <div>
+                  <h3 class="activity-mine__title" th:text="#{activity.history}">最近浏览</h3>
+                  <p class="activity-mine__hint" th:text="#{activity.historyHint}">
+                    只保存在当前浏览器，方便快速回到读过的文章。
+                  </p>
+                </div>
+              </div>
+              <div class="activity-history-wrap" aria-live="polite">
+                <ol class="activity-history" data-activity-history hidden></ol>
+                <div class="activity-mine__empty" data-activity-history-empty>
+                  <span class="activity-mine__empty-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7.6v4.9l3.3 2" />
+                    </svg>
+                  </span>
+                  <b th:text="#{activity.historyEmptyTitle}">还没有浏览记录</b>
+                  <span th:text="#{activity.historyEmptyHint}">
+                    打开任意文章后，会在这里留下记录，仅保存在当前浏览器。
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部标签切换：全站动态 / 我的互动 -->
+      <div class="activity-panel__foot">
+        <div class="activity-tabs" role="tablist" th:aria-label="#{activity.tabsLabel}">
+          <span
+            class="activity-tabs__indicator"
+            data-activity-tab-indicator
+            aria-hidden="true"
+          ></span>
+          <button
+            class="activity-tab"
+            type="button"
+            role="tab"
+            id="activityTabAll"
+            aria-selected="true"
+            aria-controls="activityPaneAll"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12h4l2.5-6 4 12 2.5-6h5" />
+            </svg>
+            <span th:text="#{activity.tabAll}">全站动态</span>
+          </button>
+          <button
+            class="activity-tab"
+            type="button"
+            role="tab"
+            id="activityTabMine"
+            aria-selected="false"
+            aria-controls="activityPaneMine"
+            tabindex="-1"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span th:text="#{activity.tabMine}">我的互动</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <!-- 移动端面板展开时的轻遮罩：仅覆盖页头以下区域，页头保持可见、可点击 -->
+    <div class="activity-scrim" data-activity-scrim aria-hidden="true"></div>
 
     <halo:footer />
   </body>

@@ -4,6 +4,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupProgressPlugin from "@swup/progress-plugin";
 import Swup from "swup";
 
+import { closeActivityPanel } from "./activity";
 import { closeHoverCover } from "./hover-cover";
 import { getMessage } from "./i18n";
 import { closeLightbox } from "./lightbox";
@@ -88,6 +89,7 @@ export function initSwup() {
   });
 
   swup.hooks.on("visit:start", (visit) => {
+    closeActivityPanel();
     closeLightbox();
     closeHoverCover();
     // 分页跳转后回到列表区域，而不是页面顶部

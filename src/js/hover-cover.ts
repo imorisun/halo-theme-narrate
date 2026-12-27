@@ -1,6 +1,6 @@
-import { prefersReducedMotion, qsa } from "./utils";
+import { prefersReducedMotion, qs, qsa } from "./utils";
 
-/* ---------------- 首页文章列表：悬浮封面预览 ---------------- */
+/* ---------------- 首页文章列表：悬浮封面与摘要预览 ---------------- */
 /** 仅桌面端精确指针设备启用，与样式中的断点保持一致 */
 const ENABLED_QUERY = "(hover: hover) and (pointer: fine) and (min-width: 1101px)";
 const enabledQuery = window.matchMedia(ENABLED_QUERY);
@@ -13,11 +13,13 @@ const VIEWPORT_MARGIN = 12;
 interface HoverCoverPreview {
   root: HTMLElement;
   layers: HTMLImageElement[];
+  excerpt: HTMLElement;
 }
 
 let preview: HoverCoverPreview | null = null;
 let visible = false;
 let wantedCover = "";
+let wantedExcerpt = "";
 let activeLayer = 0;
 let loadToken = 0;
 let pointerX = 0;
@@ -36,12 +38,21 @@ function ensurePreview(): HoverCoverPreview {
   root.setAttribute("aria-hidden", "true");
   // 双层图片用于在切换文章时交叉淡入，避免旧封面先消失再闪烁
   root.innerHTML = `
-    <div class="hover-cover-stage">
-      <img class="hover-cover-layer" alt="" decoding="async">
-      <img class="hover-cover-layer" alt="" decoding="async">
+    <div class="hover-cover-inner">
+      <div class="hover-cover-stage">
+        <img class="hover-cover-layer" alt="" decoding="async">
+        <img class="hover-cover-layer" alt="" decoding="async">
+      </div>
+      <div class="hover-cover-body">
+        <p class="hover-cover-excerpt"></p>
+      </div>
     </div>`;
   document.body.appendChild(root);
-  preview = { root, layers: qsa<HTMLImageElement>(".hover-cover-layer", root) };
+  preview = {
+    root,
+    layers: qsa<HTMLImageElement>(".hover-cover-layer", root),
+    excerpt: qs<HTMLElement>(".hover-cover-excerpt", root) as HTMLElement,
+  };
   return preview;
 }
 
@@ -95,6 +106,7 @@ function hide() {
   if (!visible) return;
   visible = false;
   wantedCover = "";
+  wantedExcerpt = "";
   // 递增令牌使尚未完成的图片加载回调失效
   loadToken += 1;
   if (frameId) {
@@ -144,21 +156,30 @@ function loadCover(cover: string) {
   if (incoming.complete && incoming.naturalWidth > 0) reveal();
 }
 
-function show(cover: string) {
-  if (visible && cover === wantedCover) return;
+function show(cover: string, excerpt: string) {
+  const firstShow = !visible;
+  const coverChanged = cover !== wantedCover;
+  const excerptChanged = excerpt !== wantedExcerpt;
+  if (!firstShow && !coverChanged && !excerptChanged) return;
+
   wantedCover = cover;
+  wantedExcerpt = excerpt;
   const nodes = ensurePreview();
-  if (!visible) {
+  nodes.root.classList.toggle("has-excerpt", Boolean(excerpt));
+  nodes.excerpt.textContent = excerpt;
+  // 摘要有无或行数变化会改变卡片高度，需要重新量取以保证定位与视口约束准确
+  cardWidth = nodes.root.offsetWidth;
+  cardHeight = nodes.root.offsetHeight;
+
+  if (firstShow) {
     visible = true;
-    cardWidth = nodes.root.offsetWidth;
-    cardHeight = nodes.root.offsetHeight;
     const target = computeTarget();
     currentX = target.x;
     currentY = target.y;
     applyPosition();
     nodes.root.classList.add("is-visible");
   }
-  loadCover(cover);
+  if (coverChanged || firstShow) loadCover(cover);
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -178,7 +199,7 @@ function onPointerMove(event: PointerEvent) {
 
   pointerX = event.clientX;
   pointerY = event.clientY;
-  show(cover);
+  show(cover, target.dataset.hoverExcerpt?.trim() ?? "");
   if (visible) startFollow();
 }
 

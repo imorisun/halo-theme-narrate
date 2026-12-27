@@ -1,16 +1,6 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${singlePage.spec.title} · ${site.title}|">关于 · Narrate</title>
-    <th:block
-      th:with="
-        seoTitle=${singlePage.spec.title},
-        seoDescription=${singlePage.status.excerpt ?: site.seo?.description ?: ''},
-        seoImage=${singlePage.spec.cover ?: site.logo ?: ''},
-        seoType='website',
-        seoUrl=${site.url + singlePage.status.permalink}"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <section class="page-hero">

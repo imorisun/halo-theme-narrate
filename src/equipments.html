@@ -17,16 +17,6 @@
     >
       装备 · Narrate
     </title>
-    <th:block
-      th:with="
-        seoTitle=${#strings.isEmpty(title) ? #messages.msg('page.equipments.title') : title},
-        seoDescription=${site.seo?.description ?: site.subtitle ?: ''},
-        seoImage=${site.logo ?: ''},
-        seoType='website',
-        seoUrl=''"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <section class="page-hero">

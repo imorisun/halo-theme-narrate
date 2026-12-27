@@ -1,16 +1,6 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${singlePage.spec.title} · ${site.title}|">页面 · Narrate</title>
-    <th:block
-      th:with="
-        seoTitle=${singlePage.spec.title},
-        seoDescription=${singlePage.status.excerpt ?: site.seo?.description ?: ''},
-        seoImage=${singlePage.spec.cover ?: site.logo ?: ''},
-        seoType='website',
-        seoUrl=${site.url + singlePage.status.permalink}"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <th:block th:with="isGuestbook=${singlePage.spec.slug == 'guestbook'}">
@@ -40,7 +30,14 @@
     <div class="page-wrap container">
       <article class="post-content" th:utext="${singlePage.content.content}">页面内容</article>
 
-      <section class="comments" id="comments" th:if="${haloCommentEnabled}">
+      <section
+        class="comments"
+        id="comments"
+        th:if="${haloCommentEnabled}"
+        data-comment-group="content.halo.run"
+        data-comment-kind="SinglePage"
+        th:attr="data-comment-name=${singlePage.metadata.name},data-comment-title=${singlePage.spec.title}"
+      >
         <div class="comments__head">
           <div class="comments__head-text">
             <span class="comments__no">Ⅲ</span>

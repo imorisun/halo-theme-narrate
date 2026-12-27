@@ -1,13 +1,12 @@
 /* =========================================================
-   文章悬浮封面预览 — 悬停列表行时跟随光标的封面卡片
+   文章悬浮预览 — 悬停列表行时跟随光标的封面与摘要卡片
    ========================================================= */
 .hover-cover-preview {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 45;
-  width: clamp(196px, 15vw, 232px);
-  aspect-ratio: 16 / 10;
+  width: clamp(240px, 16vw, 276px);
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -25,7 +24,7 @@
   opacity: 1;
   visibility: visible;
 }
-/* 内侧细描边，让封面边缘在浅色背景上更清晰 */
+/* 内侧细描边，让封面边缘与卡片轮廓更清晰 */
 .hover-cover-preview::after {
   content: "";
   position: absolute;
@@ -44,17 +43,21 @@
 [data-theme="dark"] .hover-cover-preview::after {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
+/* 整体淡入缩放，封面与摘要保持同一个出场节奏 */
+.hover-cover-inner {
+  transform: scale(0.94);
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.hover-cover-preview.is-visible .hover-cover-inner {
+  transform: none;
+}
 .hover-cover-stage {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: inherit;
-  transform: scale(0.94);
-  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.hover-cover-preview.is-visible .hover-cover-stage {
-  transform: none;
+  background: var(--surface-2);
 }
 .hover-cover-layer {
   position: absolute;
@@ -67,6 +70,39 @@
 }
 .hover-cover-layer.is-active {
   opacity: 1;
+}
+/* 摘要区：细线与封面分隔，小色条呼应主题的暖红强调色 */
+.hover-cover-body {
+  display: none;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+.hover-cover-preview.has-excerpt .hover-cover-body {
+  display: block;
+}
+.hover-cover-body::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.78;
+}
+.hover-cover-excerpt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--text-soft);
+  /* 超出三行截断省略，避免摘要撑高或溢出卡片 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 /* 首次加载时的微光骨架，与站点图片占位语言一致 */
 .hover-cover-preview.is-loading .hover-cover-stage {
@@ -91,7 +127,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hover-cover-preview,
-  .hover-cover-stage,
+  .hover-cover-inner,
   .hover-cover-layer {
     transition: none;
   }

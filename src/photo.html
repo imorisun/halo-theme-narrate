@@ -17,16 +17,6 @@
     <title th:text="|${#strings.isEmpty(title) ? photo.spec.displayName : title} · ${site.title}|">
       照片 · Narrate
     </title>
-    <th:block
-      th:with="
-        seoTitle=${#strings.isEmpty(title) ? photo.spec.displayName : title},
-        seoDescription=${photo.spec.description ?: site.seo?.description ?: ''},
-        seoImage=${photo.spec.url ?: site.logo ?: ''},
-        seoType='article',
-        seoUrl=${site.url + photoUrl.detail(photo)}"
-    >
-      <include src="partials/seo.html" />
-    </th:block>
   </template>
 
   <div class="page-wrap photo-page container">
