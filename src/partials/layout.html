@@ -624,8 +624,10 @@
             <span th:text="#{activity.tabAll}">全站动态</span>
           </p>
           <h2 class="activity-panel__title" id="activityTitle">
+            <!-- data-no-swup：控制中心不使用主题页面容器，直接整页跳转，避免 Swup 过渡闪现首页 -->
             <a
               class="activity-panel__title-link"
+              data-no-swup
               th:href="@{/console}"
               th:title="#{activity.openConsole}"
             >
