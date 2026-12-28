@@ -20,23 +20,20 @@
       </div>
 
       <!-- 主张句用 {rot} 标记旋转词位置；注意 #strings.arraySplit 基于 StringTokenizer（按字符集合切分），
-           不能用来拆分 {rot}，否则 r/o/t/花括号都会被当成分隔符，故改用 indexOf + substring -->
+           不能用来拆分 {rot}，否则 r/o/t/花括号都会被当成分隔符，故改用 indexOf + substring。
+           轮播词服务端仅渲染首个词，整串原始配置写入 data-words 交由脚本解析，避免首屏一次显示全部轮播词；
+           SpEL 字符串字面量不处理转义，模板中的 \r\n 会原样交给正则，因此可正确匹配回车与换行 -->
       <h1
         class="hero__statement"
         th:with="statement=${theme.config.brand?.hero_statement ?: #messages.msg('home.heroStatementDefault', '{rot}')},
                  rotAt=${#strings.indexOf(statement, '{rot}')},
-                 rotRaw=${theme.config.brand?.hero_rot_words ?: #messages.msg('home.heroRotWordsDefault')},
-                 rotFlat=${#strings.replace(#strings.replace(rotRaw, '\r', ''), '，', '\n')},
-                 words=${#strings.replace(#strings.replace(rotFlat, ',', '\n'), '、', '\n')}"
+                 rotRaw=${#strings.isEmpty(theme.config.brand?.hero_rot_words) ? #messages.msg('home.heroRotWordsDefault') : theme.config.brand.hero_rot_words},
+                 rotFirst=${rotRaw.strip().replaceAll('^[\r\n,，、]+', '').split('[\r\n,，、]+')[0].strip()}"
       >
         <span th:text="${rotAt >= 0 ? #strings.substring(statement, 0, rotAt) : statement}"
           >在喧嚣里，留一处</span
         ><span class="rot"
-          ><span
-            id="rotWord"
-            th:with="firstWord=${#strings.trim(#strings.arraySplit(words, '\n')[0])}"
-            th:attr="data-words=${words}"
-            th:text="${firstWord}"
+          ><span id="rotWord" class="rot__word" th:attr="data-words=${rotRaw}" th:text="${rotFirst}"
             >笔墨栖居地</span
           ></span
         ><span th:if="${rotAt >= 0}" th:text="${#strings.substring(statement, rotAt + 5)}">。</span>

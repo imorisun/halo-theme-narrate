@@ -260,7 +260,7 @@ body::after {
     transform: none;
     transition: none;
   }
-  .rot span,
+  .rot__word,
   .hero__kicker .pulse,
   .hero__scroll::after,
   .moment-comment-dialog[open] {
