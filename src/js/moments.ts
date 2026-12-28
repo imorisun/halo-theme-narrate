@@ -7,27 +7,6 @@ export function initMoments() {
   const track = qs<HTMLElement>(".moments__track");
   if (!track) return;
 
-  // 卡片内滚动条仅在滚动时显示，停止滚动后隐藏
-  const timers = new WeakMap<HTMLElement, number>();
-  qsa<HTMLElement>(".moment__body", track).forEach((body) => {
-    body.addEventListener(
-      "scroll",
-      () => {
-        body.classList.add("is-scrolling");
-        const timer = timers.get(body);
-        if (timer) window.clearTimeout(timer);
-        timers.set(
-          body,
-          window.setTimeout(() => {
-            body.classList.remove("is-scrolling");
-            timers.delete(body);
-          }, 800),
-        );
-      },
-      { passive: true },
-    );
-  });
-
   const step = () => Math.min(track.clientWidth * 0.8, 640);
   qs<HTMLButtonElement>("#momPrev")?.addEventListener("click", () => {
     track.scrollBy({ left: -step(), behavior: prefersReducedMotion ? "auto" : "smooth" });
@@ -42,9 +21,9 @@ export function initMoments() {
 const MOMENT_TAG_LINK_PATTERN = /^(?:\.\/)?\?tag=|\/moments\?tag=/;
 
 export function initMomentSummary(root: ParentNode = document) {
-  // 列表页的标签统一由卡片底部的标签区展示，移除正文摘要里的标签链接，
-  // 避免标签被摘要高度截断后压在卡片底部分隔线上
-  qsa<HTMLElement>(".mcard__text", root).forEach((body) => {
+  // 首页与列表页的标签统一由卡片标签区展示，移除正文摘要里的标签链接，
+  // 避免标签被摘要截断后与独立标签行重复
+  qsa<HTMLElement>(".mcard__text, .moment__text", root).forEach((body) => {
     qsa<HTMLAnchorElement>("a[href]", body).forEach((link) => {
       if (!MOMENT_TAG_LINK_PATTERN.test(link.getAttribute("href") ?? "")) return;
       const block = link.parentElement;

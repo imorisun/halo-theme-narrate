@@ -743,6 +743,8 @@
   .moments__track {
     margin: 0 -18px;
     padding: 4px 18px 14px;
+    /* 吸附位置与左右内边距保持一致，横滑后卡片仍与屏幕边缘保留间距 */
+    scroll-padding-inline: 18px;
   }
   .cat-row__title {
     white-space: normal;

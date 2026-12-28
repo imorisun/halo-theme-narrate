@@ -61,6 +61,7 @@
   overflow-x: auto;
   padding: 4px 4px 14px;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
   scrollbar-width: none;
 }
 .moments__track::-webkit-scrollbar {
@@ -83,74 +84,32 @@
   box-shadow: var(--shadow);
 }
 .moment__body {
-  /* 文案与图片共用同一滚动区域，卡片高度不再随图片被撑大 */
-  height: 120px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* 细滚动条：Firefox，默认透明，滚动时由 JS 添加 is-scrolling 显示 */
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  min-width: 0;
 }
-/* 细滚动条：WebKit / Blink，仅滚动时显示，配色沿用主题变量 */
-.moment__body::-webkit-scrollbar {
-  width: 4px;
-}
-.moment__body::-webkit-scrollbar-track {
-  background: transparent;
-}
-.moment__body::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: var(--radius-pill);
-}
-.moment__body.is-scrolling {
-  scrollbar-color: var(--border-strong) transparent;
-}
-.moment__body.is-scrolling::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-}
-.moment:hover .moment__body.is-scrolling::-webkit-scrollbar-thumb {
-  background: var(--accent);
-}
+/* 首页卡片仅展示摘要：正文最多 4 行，超出部分直接裁切隐藏 */
 .moment__text {
-  margin-block-end: 1rem;
   font-family: var(--font-sans);
   font-size: 14.5px;
   line-height: 1.85;
   color: var(--text-soft);
+  max-height: calc(1.85em * 4);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* 摘要内统一字号与行高，保证 4 行截断始终落在行边界上 */
+.moment__text :where(p, ul, ol, blockquote) {
+  margin: 0;
+}
+.moment__text :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
 }
 .moment-time {
   font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 3px;
-}
-.moment-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  max-width: 340px;
-}
-.moment-grid.g1 {
-  max-width: 190px;
-}
-.moment-img {
-  width: 90px;
-  height: 90px;
-  object-fit: cover;
-  display: block;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  transition:
-    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
-    border-color 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.moment-img:hover {
-  transform: scale(1.04);
-  border-color: var(--accent);
-}
-.moment-grid.g1 .moment-img {
-  width: 178px;
-  height: 126px;
 }
 .moment .moment-loc {
   font-size: 12px;
@@ -162,12 +121,16 @@
   width: 15px;
   height: 15px;
 }
+/* 标签与页脚作为整体固定在卡片底部，标签位置不再随正文行数浮动 */
+.moment__bottom {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: auto;
+}
 .moment-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /* 卡片等高时把页脚压到底部，避免下方出现大片留白 */
-  margin-block-start: auto;
   padding-block-start: 12px;
 }
 
@@ -422,14 +385,16 @@
   display: block;
   width: 100%;
 }
-/* 卡片标签：仅在「全部」视图展示 */
-.mcard__tags {
+/* 卡片标签：列表页与首页瞬间共用；列表页仅在「全部」视图展示 */
+.mcard__tags,
+.moment__tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
-.mcard__tag {
+.mcard__tag,
+.moment__tag {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
@@ -445,7 +410,8 @@
     border-color 0.2s ease,
     background-color 0.2s ease;
 }
-.mcard__tag:hover {
+.mcard__tag:hover,
+.moment__tag:hover {
   color: var(--bg);
   background: var(--accent);
   border-color: var(--accent);
@@ -732,6 +698,38 @@ button.mcard__stat:hover svg {
   display: block;
   width: 100%;
   height: auto;
+}
+.moment-detail__photo img {
+  cursor: zoom-in;
+  transform-origin: center;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.5s ease;
+}
+/* 渐进加载会给 img 加上 .img-progressive 并用 transition 简写覆盖过渡，
+   这里提高权重合并声明，确保悬停放大与移出缩小都有动画 */
+.js .moment-detail__photo img {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.5s ease;
+}
+@media (hover: hover) {
+  .moment-detail__photo:hover img {
+    transform: scale(1.035);
+  }
+}
+.moment-detail__photo:focus-visible img {
+  transform: scale(1.035);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moment-detail__photo img,
+  .js .moment-detail__photo img {
+    transition: none;
+  }
+  .moment-detail__photo:hover img,
+  .moment-detail__photo:focus-visible img {
+    transform: none;
+  }
 }
 .moment-detail__audio {
   grid-column: 1 / -1;

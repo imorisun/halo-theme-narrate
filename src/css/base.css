@@ -814,7 +814,6 @@ html[data-theme="dark"] .i-moon {
   :is(
     .post-content img:not(.emoji):not(.is-small),
     .mcard__thumb img,
-    .moment-img,
     .moment-detail__photo img,
     .gallery-card__image,
     .equip-card__image,
