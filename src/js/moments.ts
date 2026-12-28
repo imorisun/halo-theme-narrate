@@ -192,12 +192,16 @@ async function mountMomentComment(container: HTMLElement, name: string) {
     /[^\-_a-zA-Z0-9\s]/g,
     "-",
   );
+  // 评论插件的 init 仅在挂载点为空（childElementCount === 0）时才会插入 <comment-widget>，
+  // 骨架屏不能作为挂载点的子节点，否则组件永远不会被插入，这里改为与挂载点叠放展示
+  const mount = document.createElement("div");
+  mount.className = "moment-comment-mount";
   const host = document.createElement("div");
   host.id = domId;
   host.setAttribute("aria-busy", "true");
   const skeleton = buildCommentSkeleton();
-  host.appendChild(skeleton);
-  container.replaceChildren(host);
+  mount.append(host, skeleton);
+  container.replaceChildren(mount);
 
   let timer = 0;
   const observer = new MutationObserver(checkMounted);
@@ -212,8 +216,7 @@ async function mountMomentComment(container: HTMLElement, name: string) {
       cleanup();
       return;
     }
-    const mounted =
-      Boolean(host.shadowRoot) || host.childElementCount > 1 || host.firstElementChild !== skeleton;
+    const mounted = Boolean(host.shadowRoot) || host.childElementCount > 0;
     if (mounted) {
       skeleton.remove();
       cleanup();

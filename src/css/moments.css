@@ -593,6 +593,16 @@ button.mcard__stat:hover svg {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* 挂载点与骨架屏叠放在同一网格单元：挂载点保持非零高度，保证评论组件的懒挂载观察器可触发 */
+.moment-comment-mount {
+  display: grid;
+}
+.moment-comment-mount > * {
+  grid-area: 1 / 1;
+}
+.moment-comment-mount > .comment-skeleton {
+  pointer-events: none;
+}
 .mcard__more {
   margin-left: auto;
   font-size: 13px;
