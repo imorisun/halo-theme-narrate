@@ -2,7 +2,8 @@
   瞬间详情页（plugin-moments 的 /moments/{name} 路由，模板名 moment.html）
 
   可用变量：
-    moment — MomentVo，包含 metadata / spec.content / spec.releaseTime / spec.tags / owner / stats
+    moment — MomentVo，包含 metadata / spec.content / spec.releaseTime / spec.tags /
+             spec.emotion（心情、天气、地点）/ spec.followUps（后续）/ owner / stats
   插件未安装时该模板不会被渲染，因此无需额外判断插件是否可用。
 -->
 <include src="layout.html">
@@ -106,6 +107,95 @@
           >
         </th:block>
       </div>
+
+      <!-- 心情与天气：均为可选字段，未填写时整行隐藏 -->
+      <div
+        class="moment-emotion"
+        th:if="${moment.spec.emotion != null and (not #strings.isEmpty(moment.spec.emotion.mood) or not #strings.isEmpty(moment.spec.emotion.weather) or not #strings.isEmpty(moment.spec.emotion.location))}"
+        th:with="emotion=${moment.spec.emotion}"
+        role="group"
+        th:aria-label="#{moments.emotionLabel}"
+      >
+        <span
+          class="moment-emotion__item moment-emotion__item--mood"
+          th:if="${not #strings.isEmpty(emotion.mood)}"
+          th:text="${emotion.mood}"
+          >😌 平静</span
+        >
+        <span
+          class="moment-emotion__item moment-emotion__item--weather"
+          th:if="${not #strings.isEmpty(emotion.weather)}"
+          th:title="${emotion.weatherSource == 'open-meteo' ? #messages.msg('moments.weatherSource') : null}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+          </svg>
+          <span th:text="${emotion.weather}">晴 · 22°C</span>
+        </span>
+        <span
+          class="moment-emotion__item moment-emotion__item--location"
+          th:if="${not #strings.isEmpty(emotion.location)}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg>
+          <span th:text="${emotion.location}">杭州市</span>
+        </span>
+      </div>
+
+      <!-- 后续：详情页完整展示全部记录 -->
+      <section
+        class="moment-followups"
+        th:if="${moment.spec.followUps != null and not #lists.isEmpty(moment.spec.followUps)}"
+        th:aria-label="#{moments.followUpsLabel}"
+      >
+        <h3 class="moment-followups__title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+            />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+          <span th:text="#{moments.followUpsLabel}">后续</span>
+        </h3>
+        <ol class="moment-followups__list">
+          <li class="moment-followups__item" th:each="followUp : ${moment.spec.followUps}">
+            <time
+              class="moment-followups__time"
+              th:if="${followUp.createdAt != null}"
+              th:datetime="${followUp.createdAt}"
+              th:text="${#temporals.format(followUp.createdAt, 'yyyy.MM.dd HH:mm')}"
+              >2026.11.06 16:00</time
+            >
+            <p class="moment-followups__text" th:text="${followUp.content}">后续内容</p>
+          </li>
+        </ol>
+      </section>
 
       <footer class="moment-detail__foot">
         <div class="moment-detail__actions">

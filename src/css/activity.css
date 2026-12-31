@@ -813,6 +813,30 @@
 .activity-moment:hover .activity-moment__text--media {
   color: var(--text-soft);
 }
+/* 后续条数：与日期同行的次要文字提示，不再使用独立胶囊 */
+.activity-moment__followup {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* 心情与天气：与日期同一层级的行内元信息 */
+.activity-moment__emotion {
+  gap: 1px 6px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.activity-moment__emotion .moment-emotion__item {
+  gap: 3px;
+}
+.activity-moment__emotion .moment-emotion__item svg {
+  width: 11px;
+  height: 11px;
+}
 
 /* ---------- 发布日历 ---------- */
 .activity-cal__bar {

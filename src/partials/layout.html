@@ -885,6 +885,12 @@
                           >2026.12.01</time
                         >
                         <span
+                          class="activity-moment__followup"
+                          th:if="${moment.spec.followUps != null and not #lists.isEmpty(moment.spec.followUps)}"
+                          th:text="#{activity.momentFollowUps(${#lists.size(moment.spec.followUps)})}"
+                          >后续 1 条</span
+                        >
+                        <span
                           class="activity-moment__tags"
                           th:if="${moment.spec.tags != null and not #lists.isEmpty(moment.spec.tags)}"
                         >
@@ -914,6 +920,57 @@
                         th:text="#{activity.momentMedia}"
                       >
                         分享了一条图文瞬间
+                      </span>
+                      <!-- 心情与天气：紧凑卡片内沿用共用胶囊样式 -->
+                      <span
+                        class="moment-emotion activity-moment__emotion"
+                        th:if="${moment.spec.emotion != null and (not #strings.isEmpty(moment.spec.emotion.mood) or not #strings.isEmpty(moment.spec.emotion.weather) or not #strings.isEmpty(moment.spec.emotion.location))}"
+                        th:with="emotion=${moment.spec.emotion}"
+                        role="group"
+                        th:aria-label="#{moments.emotionLabel}"
+                      >
+                        <span
+                          class="moment-emotion__item moment-emotion__item--mood"
+                          th:if="${not #strings.isEmpty(emotion.mood)}"
+                          th:text="${emotion.mood}"
+                          >😌 平静</span
+                        >
+                        <span
+                          class="moment-emotion__item moment-emotion__item--weather"
+                          th:if="${not #strings.isEmpty(emotion.weather)}"
+                          th:title="${emotion.weatherSource == 'open-meteo' ? #messages.msg('moments.weatherSource') : null}"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                          </svg>
+                          <span th:text="${emotion.weather}">晴 · 22°C</span>
+                        </span>
+                        <span
+                          class="moment-emotion__item moment-emotion__item--location"
+                          th:if="${not #strings.isEmpty(emotion.location)}"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                            <circle cx="12" cy="10" r="2.4" />
+                          </svg>
+                          <span th:text="${emotion.location}">杭州市</span>
+                        </span>
                       </span>
                     </span>
                   </div>

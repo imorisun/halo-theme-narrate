@@ -320,7 +320,7 @@
               <div class="moment__body" th:if="${not #strings.isEmpty(content.html)}">
                 <div class="moment__text" th:utext="${content.html}"></div>
               </div>
-              <!-- 标签与页脚固定在卡片底部，避免标签位置随正文行数上下浮动 -->
+              <!-- 标签、后续与页脚固定在卡片底部，避免位置随正文行数上下浮动 -->
               <div class="moment__bottom">
                 <div
                   class="moment__tags"
@@ -334,8 +334,12 @@
                     >#标签</a
                   >
                 </div>
-                <div class="moment-footer">
-                  <span class="moment-loc">
+                <!-- 后续：首页只预览最新一条，完整记录在详情页展示 -->
+                <div
+                  class="moment__followup"
+                  th:if="${moment.spec.followUps != null and not #lists.isEmpty(moment.spec.followUps)}"
+                >
+                  <span class="moment__followup-label">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -343,13 +347,77 @@
                       stroke-width="1.8"
                       stroke-linecap="round"
                       stroke-linejoin="round"
+                      aria-hidden="true"
                     >
-                      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
-                      <circle cx="12" cy="10" r="2.4" />
+                      <path
+                        d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+                      />
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
                     </svg>
-                    <span th:text="#{home.momentLocation}">瞬间</span>
+                    <span th:text="#{moments.followUpsLabel}">后续</span>
                   </span>
+                  <span
+                    class="moment__followup-text"
+                    th:each="followUp, followUpStat : ${moment.spec.followUps}"
+                    th:if="${followUpStat.last}"
+                    th:text="${followUp.content}"
+                    >活动已结束，感谢大家参与。</span
+                  >
+                </div>
+                <div class="moment-footer">
+                  <!-- 心情与天气：替换原有占位地点；未填写时仅保留「查看」入口 -->
+                  <div
+                    class="moment-emotion"
+                    th:if="${moment.spec.emotion != null and (not #strings.isEmpty(moment.spec.emotion.mood) or not #strings.isEmpty(moment.spec.emotion.weather) or not #strings.isEmpty(moment.spec.emotion.location))}"
+                    th:with="emotion=${moment.spec.emotion}"
+                    role="group"
+                    th:aria-label="#{moments.emotionLabel}"
+                  >
+                    <span
+                      class="moment-emotion__item moment-emotion__item--mood"
+                      th:if="${not #strings.isEmpty(emotion.mood)}"
+                      th:text="${emotion.mood}"
+                      >😌 平静</span
+                    >
+                    <span
+                      class="moment-emotion__item moment-emotion__item--weather"
+                      th:if="${not #strings.isEmpty(emotion.weather)}"
+                      th:title="${emotion.weatherSource == 'open-meteo' ? #messages.msg('moments.weatherSource') : null}"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                      </svg>
+                      <span th:text="${emotion.weather}">晴 · 22°C</span>
+                    </span>
+                    <span
+                      class="moment-emotion__item moment-emotion__item--location"
+                      th:if="${not #strings.isEmpty(emotion.location)}"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.4" />
+                      </svg>
+                      <span th:text="${emotion.location}">杭州市</span>
+                    </span>
+                  </div>
                   <a
+                    class="moment-footer__view"
                     th:href="@{/moments/{name}(name=${moment.metadata.name})}"
                     th:text="#{home.momentView}"
                     >查看 →</a

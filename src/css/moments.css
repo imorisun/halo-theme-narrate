@@ -111,27 +111,216 @@
   color: var(--text-muted);
   margin-top: 3px;
 }
-.moment .moment-loc {
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  color: var(--accent);
-}
-.moment .moment-loc svg {
-  width: 15px;
-  height: 15px;
-}
 /* 标签与页脚作为整体固定在卡片底部，标签位置不再随正文行数浮动 */
 .moment__bottom {
   display: flex;
   flex-direction: column;
   margin-block-start: auto;
 }
+/* 后续：首页卡片只预览最新一条，限制为单行避免撑高整排卡片，完整记录在详情页展示 */
+.moment__followup {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+}
+.moment__followup-label {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.moment__followup-label svg {
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+}
+.moment__followup-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 .moment-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding-block-start: 12px;
+}
+.moment-footer__view {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ---------- 心情与天气 / 后续（列表、详情、首页与动态面板共用） ---------- */
+/* 心情与天气：作为不抢眼的行内元信息，与日期、统计保持同一层级，避免与可点击的标签胶囊混淆 */
+.moment-emotion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.moment-emotion__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.moment-emotion__item + .moment-emotion__item::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-circle);
+  background: currentColor;
+  opacity: 0.35;
+}
+.moment-emotion__item svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+.mcard .moment-emotion {
+  margin-top: 10px;
+}
+.moment-detail .moment-emotion {
+  margin-top: 20px;
+  gap: 2px 12px;
+  font-size: 13px;
+}
+.moment-detail .moment-emotion__item svg {
+  width: 14px;
+  height: 14px;
+}
+/* 后续：顶部虚线分隔的补充记录，叶形图标与等宽小标题呼应页面既有 kicker 风格 */
+.moment-followups {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.moment-followups__title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+.moment-followups__title svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+}
+.moment-followups__list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moment-followups__item {
+  position: relative;
+  min-width: 0;
+  padding-left: 12px;
+}
+.moment-followups__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-circle);
+  background: var(--accent-line);
+}
+.moment-followups__time {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.moment-followups__text {
+  margin: 1px 0 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.moment-followups__more {
+  display: inline-block;
+  margin-top: 9px;
+  margin-left: 12px;
+  padding-bottom: 1px;
+  font-size: 12px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-line);
+}
+.moment-followups__more:hover {
+  border-color: var(--accent);
+}
+.moment-detail .moment-followups {
+  margin-top: 28px;
+  padding-top: 18px;
+}
+.moment-detail .moment-followups__title {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+.moment-detail .moment-followups__title svg {
+  width: 13px;
+  height: 13px;
+}
+.moment-detail .moment-followups__list {
+  gap: 14px;
+}
+.moment-detail .moment-followups__item {
+  padding-left: 14px;
+}
+.moment-detail .moment-followups__item::before {
+  top: 7px;
+  width: 5px;
+  height: 5px;
+}
+.moment-detail .moment-followups__time {
+  font-size: 11.5px;
+}
+.moment-detail .moment-followups__text {
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 1.85;
 }
 
 /* 横滑末端的「查看全部」卡片 */
@@ -365,9 +554,35 @@
   object-fit: cover;
   transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.mcard__thumb:hover img,
-.mcard__thumb:hover video {
+/* 渐进加载会给 img 加上 .img-progressive 并用 transition 简写覆盖过渡，
+   这里提高权重合并声明，确保悬停放大与移出缩小都有动画 */
+.js .mcard__thumb img {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.5s ease;
+}
+@media (hover: hover) {
+  .mcard__thumb:hover img,
+  .mcard__thumb:hover video {
+    transform: scale(1.03);
+  }
+}
+.mcard__thumb:focus-visible img,
+.mcard__thumb:focus-visible video {
   transform: scale(1.03);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcard__thumb img,
+  .mcard__thumb video,
+  .js .mcard__thumb img {
+    transition: none;
+  }
+  .mcard__thumb:hover img,
+  .mcard__thumb:hover video,
+  .mcard__thumb:focus-visible img,
+  .mcard__thumb:focus-visible video {
+    transform: none;
+  }
 }
 .mcard__thumb-count {
   position: absolute;

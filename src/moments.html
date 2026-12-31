@@ -142,6 +142,58 @@
             ></audio>
           </div>
 
+          <!-- 心情与天气：均为可选字段，未填写时整行隐藏 -->
+          <div
+            class="moment-emotion"
+            th:if="${moment.spec.emotion != null and (not #strings.isEmpty(moment.spec.emotion.mood) or not #strings.isEmpty(moment.spec.emotion.weather) or not #strings.isEmpty(moment.spec.emotion.location))}"
+            th:with="emotion=${moment.spec.emotion}"
+            role="group"
+            th:aria-label="#{moments.emotionLabel}"
+          >
+            <span
+              class="moment-emotion__item moment-emotion__item--mood"
+              th:if="${not #strings.isEmpty(emotion.mood)}"
+              th:text="${emotion.mood}"
+              >😌 平静</span
+            >
+            <span
+              class="moment-emotion__item moment-emotion__item--weather"
+              th:if="${not #strings.isEmpty(emotion.weather)}"
+              th:title="${emotion.weatherSource == 'open-meteo' ? #messages.msg('moments.weatherSource') : null}"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+              <span th:text="${emotion.weather}">晴 · 22°C</span>
+            </span>
+            <span
+              class="moment-emotion__item moment-emotion__item--location"
+              th:if="${not #strings.isEmpty(emotion.location)}"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.4" />
+              </svg>
+              <span th:text="${emotion.location}">杭州市</span>
+            </span>
+          </div>
+
           <!-- 标签：仅在「全部」视图展示；筛选某个标签时不重复显示 -->
           <div
             class="mcard__tags"
@@ -155,6 +207,54 @@
               >#标签</a
             >
           </div>
+
+          <!-- 后续：作为原文的补充记录放在标签之后，列表最多展示最近 2 条 -->
+          <section
+            class="moment-followups"
+            th:if="${moment.spec.followUps != null and not #lists.isEmpty(moment.spec.followUps)}"
+            th:aria-label="#{moments.followUpsLabel}"
+          >
+            <h3 class="moment-followups__title">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+                />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+              <span th:text="#{moments.followUpsLabel}">后续</span>
+            </h3>
+            <ol class="moment-followups__list">
+              <li
+                class="moment-followups__item"
+                th:each="followUp, followUpStat : ${moment.spec.followUps}"
+                th:if="${followUpStat.index >= #lists.size(moment.spec.followUps) - 2}"
+              >
+                <time
+                  class="moment-followups__time"
+                  th:if="${followUp.createdAt != null}"
+                  th:datetime="${followUp.createdAt}"
+                  th:text="${#temporals.format(followUp.createdAt, 'yyyy.MM.dd HH:mm')}"
+                  >2026.11.06 16:00</time
+                >
+                <p class="moment-followups__text" th:text="${followUp.content}">后续内容</p>
+              </li>
+            </ol>
+            <a
+              class="moment-followups__more"
+              th:if="${#lists.size(moment.spec.followUps) > 2}"
+              th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+              th:text="#{moments.followUpsMore(${#lists.size(moment.spec.followUps) - 2})}"
+              >还有 1 条后续 →</a
+            >
+          </section>
 
           <footer class="mcard__foot">
             <button
